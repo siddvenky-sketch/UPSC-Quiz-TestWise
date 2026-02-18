@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPSC MCQ Quiz - TestWise Analysis</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a5490 0%, #2e7d32 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1a5490;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .question-number {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1a5490;
+        }
+
+        .difficulty-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .difficulty-easy {
+            background: #4caf50;
+            color: white;
+        }
+
+        .difficulty-moderate {
+            background: #ff9800;
+            color: white;
+        }
+
+        .difficulty-difficult {
+            background: #f44336;
+            color: white;
+        }
+
+        .question-text {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            color: #333;
+            white-space: pre-line;
+        }
+
+        .chapter-tag {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1a5490;
+            padding: 3px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        /* Surety Selector */
+        .surety-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f3e5f5;
+            border-radius: 10px;
+            border: 2px solid #ce93d8;
+        }
+
+        .surety-label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #6a1b9a;
+            margin-bottom: 10px;
+        }
+
+        .surety-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .surety-btn {
+            padding: 8px 18px;
+            border: 2px solid #ce93d8;
+            border-radius: 20px;
+            background: white;
+            color: #6a1b9a;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .surety-btn:hover {
+            background: #f3e5f5;
+            transform: scale(1.05);
+        }
+
+        .surety-btn.selected {
+            background: #6a1b9a;
+            color: white;
+            border-color: #6a1b9a;
+        }
+
+        /* Options */
+        .options {
+            margin-bottom: 25px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #1a5490;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #1a5490;
+            color: white;
+            border-color: #1a5490;
+        }
+
+        .option.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .option.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .option.locked {
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        /* Feedback */
+        .feedback {
+            display: none;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .feedback.correct-feedback {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+        }
+
+        .feedback.incorrect-feedback {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .feedback-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+            white-space: pre-line;
+        }
+
+        /* Remark Section */
+        .remark-section {
+            display: none;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #fff3e0;
+            border-radius: 10px;
+            border: 2px solid #ffb74d;
+        }
+
+        .remark-section.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .remark-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #e65100;
+            margin-bottom: 10px;
+        }
+
+        .remark-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .remark-chip {
+            padding: 8px 14px;
+            border: 2px solid #ffb74d;
+            border-radius: 20px;
+            background: white;
+            color: #e65100;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .remark-chip:hover {
+            background: #fff3e0;
+        }
+
+        .remark-chip.selected {
+            background: #e65100;
+            color: white;
+            border-color: #e65100;
+        }
+
+        .remark-text {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ffb74d;
+            border-radius: 8px;
+            font-size: 13px;
+            resize: vertical;
+            min-height: 50px;
+        }
+
+        /* Navigation */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: #1a5490;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-secondary {
+            background: #757575;
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #e65100, #ff9800);
+            color: white;
+            margin-top: 15px;
+        }
+
+        /* Progress */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            transition: width 0.3s ease;
+        }
+
+        /* Start Screen */
+        .start-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+            max-width: 400px;
+            margin: 0 auto 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #1a5490;
+            outline: none;
+        }
+
+        /* Results & Analysis Dashboard */
+        .results {
+            display: none;
+            padding: 20px;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .score-details {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 30px 0;
+        }
+
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .score-row:last-child {
+            border-bottom: none;
+        }
+
+        /* Analysis Tables */
+        .analysis-section {
+            margin-top: 30px;
+        }
+
+        .analysis-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1a5490;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .analysis-table-wrapper {
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+
+        .analysis-table-label {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .label-surety {
+            background: #f3e5f5;
+            color: #6a1b9a;
+        }
+
+        .label-source {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .label-difficulty {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .analysis-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+        }
+
+        .analysis-table th {
+            background: #1a5490;
+            color: white;
+            padding: 10px 12px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .analysis-table td {
+            padding: 10px 12px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .analysis-table tr:last-child td {
+            font-weight: bold;
+            background: #f8f9fa;
+        }
+
+        .analysis-table td.concern {
+            background: #ffebee;
+            color: #c62828;
+            font-weight: bold;
+        }
+
+        .analysis-table td:first-child {
+            text-align: left;
+            font-weight: 600;
+        }
+
+        /* Marks display */
+        .marks-info {
+            display: flex;
+            justify-content: space-around;
+            background: #e3f2fd;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .marks-item {
+            text-align: center;
+        }
+
+        .marks-label {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .marks-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .marks-positive {
+            color: #4caf50;
+        }
+
+        .marks-negative {
+            color: #f44336;
+        }
+
+        @media (max-width: 600px) {
+            .surety-options {
+                flex-direction: column;
+            }
+
+            .surety-btn {
+                text-align: center;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .quiz-info {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 UPSC CSE Prelims MCQ Practice</h1>
+            <p>Theme A: India and the World – Land and the People | TestWise Analysis</p>
+        </div>
+
+        <div id="startScreen" class="start-screen">
+            <h2 style="color: #1a5490; margin-bottom: 15px;">Welcome to the Quiz</h2>
+            <p style="margin-bottom: 25px; color: #666;">Please enter your details to begin the assessment.</p>
+            <div class="input-group">
+                <label for="studentName">Full Name / Roll Number</label>
+                <input type="text" id="studentName" placeholder="Enter your name" required>
+            </div>
+            <button class="btn btn-primary" onclick="startQuiz()">Start Quiz</button>
+        </div>
+
+        <div id="quizApp" style="display: none;">
+            <div class="quiz-info">
+                <div class="info-item">
+                    <div class="info-label">Question</div>
+                    <div class="info-value" id="currentQuestionDisplay">1</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Total</div>
+                    <div class="info-value" id="totalQuestions">20</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Score</div>
+                    <div class="info-value" id="scoreDisplay">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Marks</div>
+                    <div class="info-value" id="marksDisplay">0.00</div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+            <div class="content">
+                <div id="quizContainer"></div>
+                <div class="results" id="results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---- QUESTION DATA (with source & nature fields) ----
+        const questionsData = [{ "id": 1, "difficulty": "Easy", "chapter": "Locating Places on the Earth", "question": "Consider the following statements regarding maps:\n1. Political maps show details of countries, states, boundaries and cities.\n2. Physical maps mainly show natural features such as mountains, oceans and rivers.\n3. Thematic maps provide specific kinds of information.\n\nHow many of the above statements are correct?", "options": ["(a) Only one", "(b) Only two", "(c) All the three", "(d) None"], "answer": "c", "explanation": "**Answer: (c) All the three**\n\n**Detailed Explanation:**\n\nAll three statements are correct as mentioned in Chapter 1:\n\n**Statement 1 is CORRECT**: Political maps show details of countries or states, boundaries, cities, etc. For instance, a map of India with all its States, Union Territories and their capitals is a political map.\n\n**Statement 2 is CORRECT**: Physical maps mainly show natural features such as mountains, oceans and rivers. These maps help us understand the geographical features of an area.\n\n**Statement 3 is CORRECT**: Thematic maps provide a specific kind of information. Examples from the textbook include Fig. 6.3 and Fig. 8.1, which are thematic maps focusing on particular themes or topics.\n\n**Knowledge Enrichment**: Understanding the three types of maps is fundamental to geography. Each type serves a different purpose:\n- Physical maps help us understand terrain and natural resources\n- Political maps are essential for administrative and governance purposes\n- Thematic maps are used for specialized data presentation (population density, rainfall, economic activities, etc.)", "source": "Direct", "nature": "Factual" }, { "id": 2, "difficulty": "Moderate", "chapter": "Locating Places on the Earth", "question": "With reference to latitude and longitude, consider the following statements:\n1. The Equator is at latitude 0° and divides the Earth into Northern and Southern Hemispheres.\n2. The Prime Meridian passes through Ujjain in India and was historically used as madhya rekhā.\n3. Latitude influences climate, with torrid zones near the Equator and frigid zones near the poles.\n\nWhich of the statements given above is/are correct?", "options": ["(a) 1 and 2 only", "(b) 1 and 3 only", "(c) 2 and 3 only", "(d) 1, 2 and 3"], "answer": "b", "explanation": "**Answer: (b) 1 and 3 only**\n\n**Detailed Explanation:**\n\n**Statement 1 is CORRECT**: The Equator is at latitude 0° (zero degree) by convention and divides the Earth into the Northern and Southern Hemispheres. This is the fundamental reference line for measuring latitudes.\n\n**Statement 2 is INCORRECT**: While it is true that Ujjain had a historical prime meridian called madhya rekhā (middle line) used in ancient Indian astronomy, the **current** Prime Meridian passes through Greenwich, London (not Ujjain). The statement incorrectly implies that the Prime Meridian passes through Ujjain. The text clearly states: \"In 1884, some nations decided that the meridian passing through Greenwich, an area of London in England, would become the international standard for the Prime Meridian.\"\n\n**Statement 3 is CORRECT**: There is a direct connection between latitude and climate. Around the Equator, the climate is generally hot (torrid). As latitude increases towards the poles, the climate becomes more moderate (temperate), and closer to the poles, it grows colder (frigid).\n\n**Knowledge Enrichment**:\n- India's contribution to geographical science is significant. Varāhamihira, a famous astronomer who lived about 1,500 years ago, worked in Ujjain.\n- The Ujjayīnī meridian (approximately 75.8°E) was used as a reference in all Indian astronomical texts.\n- The shift to the Greenwich Meridian in 1884 was an international convention for standardization, not a reflection of scientific superiority.", "source": "Indirect", "nature": "Conceptual" }, { "id": 3, "difficulty": "Difficult", "chapter": "Locating Places on the Earth", "question": "Statement-I: Indian Standard Time (IST) is 5 hours 30 minutes ahead of Greenwich Mean Time (GMT).\n\nStatement-II: India adopted a single standard time based on a meridian passing through it to avoid the inconvenience of having multiple local times across the country.\n\nWhich one of the following is correct in respect of the above statements?", "options": ["(a) Both Statement-I and Statement-II are correct and Statement-II explains Statement-I", "(b) Both Statement-I and Statement-II are correct, but Statement-II does not explain Statement-I", "(c) Statement-I is correct, but Statement-II is incorrect", "(d) Statement-I is incorrect, but Statement-II is correct"], "answer": "a", "explanation": "**Answer: (a) Both Statement-I and Statement-II are correct and Statement-II explains Statement-I**\n\n**Detailed Explanation:**\n\n**Statement-I is CORRECT**: The text explicitly states: \"Indian Standard Time (IST) is 5 hours 30 minutes (also noted 5.5 hours) ahead of the local time at Greenwich (called Greenwich Mean Time or GMT).\"\n\n**Statement-II is CORRECT and EXPLAINS Statement-I**: The text mentions: \"But it would not be convenient for a country to use many local times! That is why most countries adopt a standard time based on a meridian passing through them.\"\n\n**Why Statement-II explains Statement-I**:\nStatement-II provides the rationale for why India has a single standard time (IST) rather than multiple local times. Consider that India's longitude extends from approximately 68°E to 97°E—a span of about 29°. At 15° per hour, this represents nearly a 2-hour difference in local time between India's eastern and western extremities. Having multiple time zones would be impractical for a country with extensive east-west connectivity, so India adopted a single standard time.\n\n**Knowledge Enrichment**:\n- The IST is based on 82.5°E longitude, which passes through Prayagraj (Allahabad).\n- Large countries like USA, Russia, and Canada have multiple time zones due to their vast east-west extent (USA has 6, Russia has 11).\n- The example in the textbook about friends in Porbandar (Gujarat) and Tinsukia (Assam) experiencing different local times illustrates why standard time is necessary—while local times differ by about 2 hours, both locations follow the same IST.\n- This is an administrative decision balancing geographical reality with practical governance needs.", "source": "Indirect", "nature": "Concept Applied" }, { "id": 4, "difficulty": "Moderate", "chapter": "Locating Places on the Earth", "question": "Consider the following statements about the International Date Line:\n1. It is located approximately at 180° longitude, opposite the Prime Meridian.\n2. When crossing it eastward, one day is added.\n3. The line is perfectly straight and follows the 180° longitude precisely.\n\nHow many of the above statements are correct?", "options": ["(a) Only one", "(b) Only two", "(c) All the three", "(d) None"], "answer": "a", "explanation": "**Answer: (a) Only one**\n\n**Detailed Explanation:**\n\n**Statement 1 is CORRECT**: The text clearly states: \"Finally, while the Prime Meridian was fixed at Greenwich, the opposite line — at approximately 180° longitude — is called the International Date Line.\"\n\n**Statement 2 is INCORRECT**: When crossing eastward, you actually SUBTRACT a day, not add it. The text states: \"If you cross it travelling eastward, you subtract a day (say, from Monday to Sunday); if you cross it travelling westward, you add a day (from Sunday to Monday).\"\n\n**Statement 3 is INCORRECT**: The International Date Line is NOT perfectly straight. The text explicitly mentions: \"We said that the International Date Line is 'approximately' at 180° longitude, as it deviates in places to avoid dividing some countries into two different days!\"\n\n**Knowledge Enrichment**:\n- The International Date Line zigzags to keep island nations and territories in the same calendar day.\n- On the map, the +12 and –12 time zones touch each other at this line, representing the maximum time difference.\n- The deviations are practical administrative decisions—imagine the confusion if half of a small island nation was in Monday while the other half was in Tuesday!\n- This is an excellent example of how geographical conventions must sometimes bend to accommodate human realities.", "source": "Direct", "nature": "Factual" }, { "id": 5, "difficulty": "Easy", "chapter": "Locating Places on the Earth", "question": "With reference to cardinal directions, which one of the following statements is correct?", "options": ["(a) The four cardinal directions are North, East, West and Central", "(b) Intermediate directions include Northeast, Southeast, Southwest and Northwest", "(c) Most maps have an arrow marked 'S' pointing to the south direction", "(d) Cardinal directions are not used in modern digital maps"], "answer": "b", "explanation": "**Answer: (b) Intermediate directions include Northeast, Southeast, Southwest and Northwest**\n\n**Detailed Explanation:**\n\n**Option (b) is CORRECT**: The text clearly states: \"Other than these, intermediate directions are also used — northeast (NE), southeast (SE), southwest (SW) and northwest (NW).\"\n\n**Why other options are wrong**:\n\n**(a) is incorrect**: The four cardinal directions are North, East, South, and West—NOT \"Central.\" The text states: \"They point to four directions, which are north, at the top, and, moving clockwise, east, south and west. These are called the cardinal directions, also cardinal points.\"\n\n**(c) is incorrect**: Most maps have an arrow marked with the letter 'N' (not 'S') pointing to the north direction. The text explicitly states: \"Most maps simply have an arrow marked with the letter 'N', which points to the north direction.\"\n\n**(d) is incorrect**: Cardinal directions remain fundamental to all types of maps, including modern digital ones. They are a universal system for orientation.\n\n**Knowledge Enrichment**:\n- The word \"cardinal\" comes from Latin \"cardo\" meaning \"hinge\" or \"that on which something turns\"—these are the fundamental directions.\n- The four cardinal directions (N, E, S, W) plus four intermediate directions (NE, SE, SW, NW) give us eight principal directions.\n- In traditional Indian geography, there are also terms for sub-cardinal directions, making 10 directions (daśa diśāḥ) including up (ūrdhva) and down (adhas).\n- Even with GPS technology, cardinal directions remain essential for spatial understanding and communication.", "source": "Direct", "nature": "Factual" }, { "id": 6, "difficulty": "Moderate", "chapter": "Locating Places on the Earth", "question": "Consider the following pairs:\n\n| Feature           | Location/Description              |\n|-------------------|-----------------------------------|\n| 1. Ujjayīnī meridian | Approximately 75.8°E           |\n| 2. India's latitude | Approximately 8°N to 37°N        |\n| 3. India's longitude | Approximately 68°E to 97°E      |\n\nHow many of the above pairs are correctly matched?", "options": ["(a) Only one", "(b) Only two", "(c) All the three", "(d) None"], "answer": "c", "explanation": "**Answer: (c) All the three**\n\n**Detailed Explanation:**\n\nAll three pairs are correctly matched based on the textbook content:\n\n**Pair 1 is CORRECT**: The Ujjayīnī meridian is marked as approximately 75.8°E in Fig. 1.5, which shows the ancient Indian prime meridian passing through Ujjain.\n\n**Pair 2 is CORRECT**: Fig. 1.6 caption explicitly states: \"India's latitudes extend approximately from 8°N to 37°N.\"\n\n**Pair 3 is CORRECT**: The same figure's caption states: \"longitudes approximately from 68°E to 97°E.\"\n\n**Knowledge Enrichment**:\n- India's north-south extent (8°N to 37°N) represents about 29° of latitude, which is approximately 3,200 km (since 1° latitude ≈ 111 km).\n- India's east-west extent (68°E to 97°E) represents about 29° of longitude, translating to roughly 2,900 km at India's average latitude.\n- The Ujjayīnī meridian (75.8°E) is very close to modern India's IST meridian (82.5°E), showing continuity in Indian geographical thought.\n- Cities mentioned in ancient texts as being on the Ujjayīnī meridian include Delhi, Ujjain, and Kanyakumari (as shown in Fig. 1.5).\n- The small variations in ancient measurements were due to less precise timekeeping technology, not errors in understanding.", "source": "Direct", "nature": "Factual" }, { "id": 7, "difficulty": "Difficult", "chapter": "Locating Places on the Earth", "question": "With reference to the relationship between longitude and time, consider the following statements:\n1. The Earth rotates 360° in 24 hours, which means 15° per hour.\n2. Moving eastward from the Prime Meridian, local time increases by one hour for every 15° of longitude.\n3. If it is 12 pm at Greenwich (0°), it is 1 pm at 15°W.\n\nWhich of the statements given above is/are correct?", "options": ["(a) 1 and 2 only", "(b) 1 and 3 only", "(c) 2 and 3 only", "(d) 1, 2 and 3"], "answer": "a", "explanation": "**Answer: (a) 1 and 2 only**\n\n**Detailed Explanation:**\n\n**Statement 1 is CORRECT**: The text states: \"Let's make the globe rotate again from west to east — that is how our planet spins around its axis, making a full turn every 24 hours. A full turn is 360°, so this means 15° per hour (15 × 24 = 360).\"\n\n**Statement 2 is CORRECT**: The text explicitly mentions: \"Moving eastward from the Prime Meridian, we get 0°, 15°E, 30°E, 45°E, and so on every 15° up to 180°E. It is the same as adding one hour of local time with each meridian — if it is 12 pm or noon at Greenwich, it is 1 pm local time at 15°E, 2 pm at 30°E, and so on.\"\n\n**Statement 3 is INCORRECT**: If it is 12 pm at Greenwich (0°), it would be 11 am (NOT 1 pm) at 15°W. The text clarifies: \"But going westward, it is the other way round — 11 am local time at 15°W, 10 am at 30°W, etc.\" Time DECREASES as you move westward from the Prime Meridian.\n\n**Knowledge Enrichment**:\n- The relationship between longitude and time is fundamental to navigation and timekeeping.\n- Before accurate chronometers were invented, determining longitude at sea was extremely difficult, leading to many shipwrecks.\n- The reason time increases eastward is that the Earth rotates from west to east, so eastern locations experience sunrise (and noon) earlier.\n- This principle explains why India (at approximately 77°E to 82.5°E) is ahead of London: (82.5 - 0)/15 = 5.5 hours, hence IST = GMT + 5:30.\n- Understanding this relationship is crucial for calculating time differences, planning international communications, and comprehending time zones.", "source": "Indirect", "nature": "Concept Applied" }, { "id": 8, "difficulty": "Easy", "chapter": "Oceans and Continents", "question": "Which one of the following statements regarding the distribution of water and land on Earth is correct?", "options": ["(a) Land covers three-fourths of the Earth's surface", "(b) Water covers almost three-fourths of the Earth's surface", "(c) Water and land cover equal portions of the Earth's surface", "(d) Land covers more than half of the Earth's surface"], "answer": "b", "explanation": "**Answer: (b) Water covers almost three-fourths of the Earth's surface**\n\n**Detailed Explanation:**\n\nThe text clearly states: \"This means that most of the Earth's surface is actually covered with water — almost three-fourths of the surface, in fact.\" This makes option (b) correct.\n\nThe text further clarifies: \"This colour [brown] is that of land, which covers a little over one-fourth of the globe.\" This confirms that:\n- Water covers approximately 3/4 (75%) of Earth's surface\n- Land covers approximately 1/4 (25%) of Earth's surface\n\n**Why other options are wrong**:\n- **(a)** is incorrect: Land covers only a little over one-fourth, not three-fourths\n- **(c)** is incorrect: The distribution is not equal; it's 3:1 in favor of water\n- **(d)** is incorrect: Land covers less than half (only about 25%)\n\n**Knowledge Enrichment**:\n- This is why Earth is called the \"blue planet\" when seen from space—the predominant color is blue due to vast oceans.\n- Early astronauts lovingly called Earth the 'blue planet' because of this characteristic.\n- The Northern Hemisphere has more land than the Southern Hemisphere, but even the Northern Hemisphere has more water than land.\n- This water distribution is crucial for life on Earth—oceans regulate climate, produce oxygen (more than half the world's oxygen), and drive the water cycle.", "source": "Direct", "nature": "Factual" }, { "id": 9, "difficulty": "Moderate", "chapter": "Oceans and Continents", "question": "Consider the following statements regarding oceans:\n1. The Pacific Ocean is the largest, followed by the Atlantic Ocean and the Indian Ocean.\n2. All five oceans are completely separate from one another with clear natural boundaries.\n3. The Arabian Sea and Bay of Bengal are parts of the Indian Ocean.\n\nHow many of the above statements are correct?", "options": ["(a) Only one", "(b) Only two", "(c) All the three", "(d) None"], "answer": "b", "explanation": "**Answer: (b) Only two**\n\n**Detailed Explanation:**\n\n**Statement 1 is CORRECT**: The text explicitly states: \"It is visible on the map that the Pacific Ocean is the largest of all, followed by the Atlantic Ocean. The Indian Ocean is the third largest, while the Southern Ocean is the fourth. The smallest one is the Arctic Ocean.\"\n\n**Statement 2 is INCORRECT**: The oceans are NOT completely separate. The text clearly states: \"Although we have listed five oceans, it is clear from the map that they are not really separate. The lines that divide them on the map are no more than conventions — the natural world does not follow such boundaries. Seawater, for example, constantly flows across different oceans, sustaining a rich diversity of marine life.\"\n\n**Statement 3 is CORRECT**: The text mentions: \"On either side of India, we find two parts of the Indian Ocean — the Arabian Sea to the west and the Bay of Bengal to the east.\"\n\n**Knowledge Enrichment**:\n- The interconnected nature of oceans is why marine species can be found across multiple oceans.\n- The conventional boundaries between oceans are based on geographical features like continents, but water circulates globally through ocean currents.\n- The Indian Ocean is unique in that it is bounded by Asia to the north (unlike the Atlantic and Pacific which extend to the Arctic).\n- The designation of a \"Southern Ocean\" (around Antarctica) is relatively recent and not universally accepted in all geographical traditions.\n- Understanding ocean connectivity is crucial for studying climate patterns, marine ecology, and ocean pollution.", "source": "Direct", "nature": "Conceptual" }, { "id": 10, "difficulty": "Moderate", "chapter": "Oceans and Continents", "question": "With reference to continents, consider the following statements:\n1. There is universal agreement that there are exactly seven continents.\n2. Europe and Asia form a single landmass but are considered separate continents for historical and cultural reasons.\n3. The five Olympic rings represent the five inhabited continents.\n\nWhich of the statements given above is/are correct?", "options": ["(a) 1 and 2 only", "(b) 2 and 3 only", "(c) 1 and 3 only", "(d) 1, 2 and 3"], "answer": "b", "explanation": "**Answer: (b) 2 and 3 only**\n\n**Detailed Explanation:**\n\n**Statement 1 is INCORRECT**: There is NO universal agreement on the exact number of continents. The text clearly states: \"How many can you count? The answer is not so simple, as they can be counted in several ways. Depending on our choice, we may list any number of continents between four and seven!\"\n\nThe table in the text shows:\n- Four continents: Africa-Eurasia, America, Antarctica, Australia\n- Five continents: Africa, America, Antarctica, Australia, Eurasia\n- Six continents: Africa, Antarctica, Australia, Eurasia, North America, South America\n- Seven continents: Africa, Antarctica, Asia, Australia, Europe, North America, South America\n\nThe text adds: \"In practice, the last list of seven continents is the one most widely adopted and used\" (not universally agreed upon).\n\n**Statement 2 is CORRECT**: The text explicitly states: \"Europe and Asia are generally considered as two continents, although the map makes it clear that they form a single landmass. For historical and cultural reasons, Europe's evolution has been very different from Asia's, which is why they can be seen as two continents. Geologists, however, often regard them as a single continent called 'Eurasia'.\"\n\n**Statement 3 is CORRECT**: The text states: \"The rings were chosen to represent five inhabited continents — Africa, America, Asia, Australia and Europe.\" This refers to the five Olympic rings.\n\n**Knowledge Enrichment**:\n- The concept of \"continent\" is both geographical and cultural, not purely physical.\n- The term \"Eurasia\" is commonly used in geology and geopolitics.\n- Antarctica is uninhabited (except for research stations), which is why Olympic rings represent only five continents.\n- Some geographical models combine North and South America as a single \"America\" supercontinent.\n- The varying counts reflect different perspectives: geological (physical landmasses) versus cultural/historical (regions with distinct identities).", "source": "Indirect", "nature": "Conceptual" }, { "id": 11, "difficulty": "Difficult", "chapter": "Oceans and Continents", "question": "Statement-I: More than half of the world's oxygen is produced by the oceans' flora, which is why they are called 'the planet's lungs'.\n\nStatement-II: Marine flora includes tiny plants called algae and various seaweeds that carry out photosynthesis.\n\nWhich one of the following is correct in respect of the above statements?", "options": ["(a) Both Statement-I and Statement-II are correct and Statement-II explains Statement-I", "(b) Both Statement-I and Statement-II are correct, but Statement-II does not explain Statement-I", "(c) Statement-I is correct, but Statement-II is incorrect", "(d) Statement-I is incorrect, but Statement-II is correct"], "answer": "a", "explanation": "**Answer: (a) Both Statement-I and Statement-II are correct and Statement-II explains Statement-I**\n\n**Detailed Explanation:**\n\n**Statement-I is CORRECT**: The text explicitly states: \"Moreover, more than half of the world's oxygen is produced by the oceans' flora, which is why they are called 'the planet's lungs'.\"\n\n**Statement-II is CORRECT**: The text describes: \"The marine flora includes tiny plants called algae and all kinds of seaweeds.\"\n\n**Why Statement-II explains Statement-I**:\nStatement-II provides the mechanism behind Statement-I. The marine flora (algae and seaweeds) produces oxygen through photosynthesis. Because marine flora is so abundant across the vast ocean surface, it produces more than half of Earth's oxygen. This is why oceans are called the planet's lungs—just as human lungs are essential for oxygen exchange in our body, ocean flora is essential for oxygen production for the entire planet.\n\n**Knowledge Enrichment**:\n- Phytoplankton (microscopic marine algae) are the primary oxygen producers in oceans.\n- A single-celled phytoplankton called Prochlorococcus is possibly the most abundant photosynthetic organism on Earth.\n- Oceans produce oxygen AND absorb carbon dioxide, making them crucial for climate regulation.\n- The common misconception is that rainforests are \"the lungs of the Earth,\" but actually, marine flora produces more oxygen than terrestrial forests.\n- This fact underscores why ocean health is critical—ocean pollution and warming affect not just marine life but global oxygen production.\n- The United Nations designates June 8 as World Oceans Day, recognizing that oceans serve \"as the lungs of our planet.\"\n\n**UPSC Connection**: Questions on ocean ecology, climate regulation, and environmental importance are frequently asked in UPSC Prelims, especially in the Environment and Ecology section.", "source": "Indirect", "nature": "Concept Applied" }, { "id": 12, "difficulty": "Easy", "chapter": "Oceans and Continents", "question": "With reference to the 2004 Indian Ocean Tsunami, consider the following statements:\n1. It was caused by an earthquake in Indonesia on 26 December 2004.\n2. In India, only the Andaman and Nicobar Islands were affected.\n3. India contributes to the Indian Ocean Tsunami Warning System.\n\nWhich of the statements given above is/are correct?", "options": ["(a) 1 and 2 only", "(b) 1 and 3 only", "(c) 2 and 3 only", "(d) 1, 2 and 3"], "answer": "b", "explanation": "**Answer: (b) 1 and 3 only**\n\n**Detailed Explanation:**\n\n**Statement 1 is CORRECT**: The text clearly states: \"On 26 December 2004, India and another 13 countries around the Indian Ocean were struck by a powerful tsunami caused by an earthquake in Indonesia.\"\n\n**Statement 2 is INCORRECT**: The impact was NOT limited to the Andaman and Nicobar Islands. The text explicitly mentions: \"In India, the Andaman and Nicobar Islands and the coasts of Tamil Nadu and Kerala were severely affected and suffered much damage and loss of life.\" Three regions were affected—the islands AND the mainland coasts of Tamil Nadu and Kerala.\n\n**Statement 3 is CORRECT**: The text states: \"There is, in particular, an Indian Ocean Tsunami Warning System, to which many countries, including India, contribute.\"\n\n**Knowledge Enrichment**:\n- The 2004 Indian Ocean Tsunami was one of the deadliest natural disasters in recorded history, with more than 2 lakh (200,000) casualties across 14 countries.\n- In India alone, over 10,000 people lost their lives, with Tamil Nadu being the worst affected state.\n- The tsunami was triggered by a magnitude 9.1 earthquake off the coast of Sumatra, Indonesia—one of the most powerful earthquakes ever recorded.\n- The tsunami traveled at speeds of 500-800 km/h in the open ocean, reaching shores thousands of kilometers away.\n- India now operates the Indian Tsunami Early Warning Centre (ITEWC) in Hyderabad, established in 2007.\n- The text mentions that \"Events that lead to loss of life and property are handled under disaster management. India has its own 'National Disaster Management Authority'.\"\n- Early warning systems can detect tsunamis and provide precious minutes to hours of warning, potentially saving thousands of lives.", "source": "Direct", "nature": "Factual" }, { "id": 13, "difficulty": "Moderate", "chapter": "Oceans and Continents", "question": "Consider the following pairs:\n\n| India's Island Groups  | Location                |\n|------------------------|-------------------------|\n| 1. Lakshadweep         | Arabian Sea             |\n| 2. Andaman and Nicobar | Bay of Bengal           |\n\nConsider the following statements:\n1. India has more than 1,300 small islands.\n2. Greenland is the largest island in the world.\n\nHow many of the above pairs/statements are correct?", "options": ["(a) Only one", "(b) Only two", "(c) Only three", "(d) All four"], "answer": "d", "explanation": "**Answer: (d) All four**\n\n**Detailed Explanation:**\n\nBoth pairs and both statements are correct:\n\n**Pair 1 is CORRECT**: Lakshadweep Islands are located in the Arabian Sea, as shown in Fig. 2.4.\n\n**Pair 2 is CORRECT**: Andaman and Nicobar Islands are located in the Bay of Bengal, as shown in Fig. 2.4.\n\n**Statement 1 is CORRECT**: The text explicitly states: \"India has more than 1,300 small islands! Those include two major groups — Andaman and Nicobar Islands in the Bay of Bengal and Lakshadweep Islands in the Arabian Sea.\"\n\n**Statement 2 is CORRECT**: The text mentions: \"Greenland is the largest island in the world (locate it on a globe or a map). You would have to add the areas of the 10 largest states of India to reach its size.\"\n\n**Knowledge Enrichment**:\n- Lakshadweep consists of 36 islands covering 32 sq km, with only 10 inhabited. The name means \"one hundred thousand islands\" in Sanskrit/Malayalam.\n- Andaman and Nicobar Islands consist of 572 islands covering about 8,249 sq km, with only 37 inhabited.\n- Greenland covers approximately 2.2 million sq km, making it by far the largest island (Australia is larger but classified as a continent).\n- The distinction between an island and a continent is based on size and geological formation, not just whether it's surrounded by water.\n- India's island territories are strategically important for maritime security and Exclusive Economic Zone (EEZ) claims.\n- The Andaman and Nicobar Islands are closer to Myanmar and Thailand than to mainland India.\n- India established its first Antarctic base station \"Dakshin Gangotri\" in 1983 as part of the Indian Antarctica Programme.", "source": "Direct", "nature": "Factual" }, { "id": 14, "difficulty": "Easy", "chapter": "Landforms and Life", "question": "Which one of the following correctly describes the three major landforms?", "options": ["(a) Mountains, valleys, and deserts", "(b) Mountains, plateaus, and plains", "(c) Hills, rivers, and plains", "(d) Mountains, coastlines, and plateaus"], "answer": "b", "explanation": "**Answer: (b) Mountains, plateaus, and plains**\n\n**Detailed Explanation:**\n\nThe text explicitly states: \"Landforms take shape over millions of years and have a significant connection with the environment and life. They can broadly be divided into three categories — mountains, plateaus and plains.\"\n\n**Why other options are wrong**:\n\n**(a) is incorrect**: While mountains and deserts are landforms, \"valleys\" are not one of the three major categories. Valleys are features within mountainous regions.\n\n**(c) is incorrect**: Hills are highlands with lower height than mountains, and rivers are water bodies, not major landform categories.\n\n**(d) is incorrect**: Coastlines are transitional zones between land and sea, not a major landform category.\n\n**Knowledge Enrichment**:\n- These three landforms (mountains, plateaus, plains) represent the fundamental topographical divisions based on elevation and terrain characteristics.\n- Mountains are characterized by high elevation, steep slopes, and narrow summits.\n- Plateaus are elevated flat surfaces with steep sides.\n- Plains are extensive flat or gently undulating surfaces at low elevation.\n- The textbook later mentions deserts as an additional landform type with unique characteristics, but they are not among the three \"major\" categories.\n- Understanding landform classification is fundamental to geography, as it affects climate, human settlement patterns, economic activities, and cultural development.", "source": "Direct", "nature": "Factual" }, { "id": 15, "difficulty": "Moderate", "chapter": "Landforms and Life", "question": "Consider the following statements regarding mountains:\n1. Mountains with tall and sharp peaks like the Himalayas are relatively young in geological terms.\n2. The Aravalli Range has shorter and more rounded mountains due to erosion over millions of years.\n3. Mount Everest is the highest peak in the world, located between Tibet (China) and Nepal.\n\nHow many of the above statements are correct?", "options": ["(a) Only one", "(b) Only two", "(c) All the three", "(d) None"], "answer": "c", "explanation": "**Answer: (c) All the three**\n\n**Detailed Explanation:**\n\nAll three statements are correct:\n\n**Statement 1 is CORRECT**: The text states: \"Mountains with tall and sharp peaks, like the Himalayas, are relatively 'young', which means that they were formed recently in the Earth's history — but that is still millions of years ago!\"\n\n**Statement 2 is CORRECT**: The text mentions: \"Shorter and more rounded mountains and hills, like the Aravalli Range, are much older and have been rounded by erosion.\"\n\n**Statement 3 is CORRECT**: The text explicitly states: \"Mount Everest (between Tibet (China) and Nepal) and Kanchenjunga (between Nepal and the Indian state of Sikkim) are the two highest peaks of the Himalayan range.\"\n\n**Knowledge Enrichment**:\n- The Himalayas began forming about 50 million years ago due to the collision of the Indian and Eurasian tectonic plates.\n- The Aravalli Range is one of the oldest mountain ranges in the world, approximately 1.8 billion years old.\n- Mount Everest stands at 8,849 meters (29,032 feet), as mentioned in the text's \"Don't Miss Out\" section.\n- The text notes that \"some mountains of the world, like the Himalayas, are still growing in height\"—the Himalayas continue to rise by about 5mm per year due to ongoing tectonic activity.\n- Young mountains (fold mountains) are generally taller with steeper slopes, while old mountains (block mountains) are lower with gentler slopes due to millions of years of erosion.\n- The sharp peaks of young mountains haven't been worn down by weathering and erosion yet.\n- Kanchenjunga, the second-highest peak of the Himalayas, is located on the border of Nepal and Sikkim and is considered sacred by the local people.", "source": "Direct", "nature": "Factual" }, { "id": 16, "difficulty": "Difficult", "chapter": "Landforms and Life", "question": "Statement-I: Plateaus are often called 'storehouses of minerals' due to their rich mineral deposits.\n\nStatement-II: The Deccan Plateau was formed through volcanic activity millions of years ago, resulting in fertile black soil in many areas.\n\nStatement-III: The flat surface of plateaus makes them more suitable for agriculture than mountains but less suitable than plains.\n\nWhich of the following is correct in respect of the above statements?", "options": ["(a) All three statements are correct and Statement-II explains Statement-I", "(b) All three statements are correct but Statement-II does not explain Statement-I", "(c) Statements I and II are correct but Statement III is incorrect", "(d) Statements I and III are correct but Statement II is incorrect"], "answer": "b", "explanation": "**Answer: (b) All three statements are correct but Statement-II does not explain Statement-I**\n\n**Detailed Explanation:**\n\n**Statement-I is CORRECT**: The text explicitly states: \"Like mountains, plateaus are rich in mineral deposits; they have been called 'storehouses of minerals'.\"\n\n**Statement-II is CORRECT**: The text mentions: \"The Deccan Plateau of central and south India is one of the oldest plateaus in the world, formed through volcanic activity millions of years ago.\" Additionally, it states: \"An exception is that of lava plateaus (that is, formed through volcanic activity), as they often have a rich black soil.\"\n\n**Statement-III is CORRECT**: The text states: \"Many plateaus have a rocky soil, which makes them less fertile than plains and therefore less favourable to farming.\" This implies that plateaus are between mountains (least suitable) and plains (most suitable) for agriculture.\n\n**Why Statement-II does NOT explain Statement-I**:\nStatement-II discusses volcanic formation and black soil (related to agriculture), while Statement-I is about mineral wealth. The volcanic formation mentioned in Statement-II doesn't explain why plateaus are mineral-rich. Mineral deposits in plateaus are generally related to geological processes like igneous intrusions, metamorphism, and exposure of ancient rocks through erosion—not specifically volcanic activity. While both statements are true about plateaus, they address different characteristics.\n\n**Knowledge Enrichment**:\n- The text provides examples: \"The East African Plateau is famous for gold and diamond mining. In India, huge reserves of iron, coal and manganese are found in the Chhota Nagpur Plateau.\"\n- Black soil (regur soil) is rich in minerals like calcium, magnesium, and potassium, making it excellent for cotton cultivation (hence also called \"black cotton soil\").\n- The Chhota Nagpur Plateau is called the \"mineral heartland of India\" with major reserves of iron ore, coal, manganese, bauxite, and mica.\n- Plateaus often have exposed ancient rock formations, which is why they're mineral-rich.\n- The distinction between lava plateaus (volcanic origin) and other plateaus is important for understanding soil fertility.\n- Examples of waterfalls on plateaus mentioned in the text include Victoria Falls (Zambezi River), Hundru Falls (Subarnarekha River), Jog Falls (Sharavati River), and Nohkalikai Falls (Cherrapunji Plateau).", "source": "Indirect", "nature": "Concept Applied" }, { "id": 17, "difficulty": "Moderate", "chapter": "Landforms and Life", "question": "With reference to life in mountains, consider the following statements:\n1. Terrace farming is practised on mountain slopes by cutting steps to enable cultivation.\n2. Bachendri Pal was the first Indian woman to climb Mount Everest in 1984.\n3. Tourism is never beneficial for mountain communities as it always damages the fragile environment.\n\nWhich of the statements given above is/are correct?", "options": ["(a) 1 and 2 only", "(b) 2 and 3 only", "(c) 1 and 3 only", "(d) 1, 2 and 3"], "answer": "a", "explanation": "**Answer: (a) 1 and 2 only**\n\n**Detailed Explanation:**\n\n**Statement 1 is CORRECT**: The text with reference to Fig. 3.5 states: \"Cultivation is practised on the slopes by cutting steps into the slope. This is called terrace farming.\"\n\n**Statement 2 is CORRECT**: The text explicitly mentions: \"Bachendri Pal started climbing mountains from a young age and led many women's climbing expeditions. She was the first Indian woman to climb Mount Everest in 1984 and was awarded Padma Shri the same year (and Padma Bhushan in 2019).\"\n\n**Statement 3 is INCORRECT**: The text presents a balanced view: \"Tourism is often an important source of income for the people living in the mountains. The crisp mountain air and scenic beauty attract many tourists.\" However, it also notes: \"But an excessive inflow of visitors can also put the fragile mountain environment under pressure; it is often difficult to find the right balance.\"\n\nThis shows that tourism CAN be beneficial (as a source of income) but needs to be managed properly. The statement's absolute claim that tourism is \"never beneficial\" is incorrect.\n\n**Knowledge Enrichment**:\n- Terrace farming (also called step farming) reduces soil erosion on slopes, conserves water, and creates flat surfaces for cultivation—a brilliant adaptation to mountainous terrain.\n- The text also mentions Arunima Sinha, who \"lost a leg in an accident when she was 22. With Bachendri Pal's encouragement and training, she managed to climb Mount Everest in 2013, and went on to climb the highest peak of every continent, including Mount Vinson in Antarctica! She was awarded Padma Shri in 2015.\"\n- Mountain tourism includes various activities: skiing, hiking, mountaineering, paragliding, and pilgrimage to holy sites.\n- The concept of \"sustainable tourism\" is important in mountain regions—balancing economic benefits with environmental conservation.\n- Challenges in mountains mentioned in Fig. 3.6 include landslides, flash floods, avalanches, cloudbursts, heavy snowfall, cold weather, and uncontrolled tourism.\n- Despite challenges, \"people still choose to live in the mountains\" due to cultural ties, unique lifestyle, pure air, and scenic beauty.", "source": "Direct", "nature": "Factual" }, { "id": 18, "difficulty": "Easy", "chapter": "Landforms and Life", "question": "Which one of the following statements about plains is correct?", "options": ["(a) Plains are generally more than 500 metres above sea level", "(b) Floodplains are formed by rivers depositing sediments making the soil very fertile", "(c) Plains are unsuitable for agriculture due to rocky soil", "(d) Plains support less population compared to mountains and plateaus"], "answer": "b", "explanation": "**Answer: (b) Floodplains are formed by rivers depositing sediments making the soil very fertile**\n\n**Detailed Explanation:**\n\n**Option (b) is CORRECT**: The text clearly states: \"Floodplains are one type of plains formed by rivers originating in mountain ranges, where they collect particles of rock, sand and silt called 'sediments'. These sediments are carried all the way to the plains, where the rivers deposit them, making the soil very fertile.\"\n\n**Why other options are wrong**:\n\n**(a) is incorrect**: Plains are \"generally not more than 300 metres above sea level\" (NOT more than 500 metres). The text explicitly states this.\n\n**(c) is incorrect**: Plains are actually IDEAL for agriculture, not unsuitable. The text states: \"As a result, these plains are ideal for growing crops of all kinds, and agriculture is a major economic occupation in this landform.\"\n\n**(d) is incorrect**: Plains support MORE population, not less. The text mentions: \"Thousands of years ago, the first civilisations developed around rivers in fertile plains. In our times too, a large part of the world's population lives in plains.\" It specifically states that \"About 40 crore people, more than one-fourth of the total Indian population, live in India's Ganga plain.\"\n\n**Knowledge Enrichment**:\n- The fertility of plains makes them agricultural heartlands of nations.\n- The Ganga plain (Gangetic plain) is one of the most densely populated regions in the world.\n- Sediment deposition by rivers is called \"alluvial deposition,\" and the soil formed is called \"alluvial soil\"—one of the most fertile soil types.\n- The text mentions crops grown in the Gangetic plain: \"Food crops such as rice, wheat, maize, barley and millets are grown. Fibre crops such as cotton, jute and hemp are also grown.\"\n- The transition from rainfed to irrigated agriculture has increased production but also led to groundwater depletion—a major challenge for the future.\n- River navigation is easy on plains due to gentle slopes, supporting economic activities and transportation.", "source": "Direct", "nature": "Factual" }, { "id": 19, "difficulty": "Moderate", "chapter": "Landforms and Life", "question": "Consider the following statements about deserts:\n1. Deserts are large dry expanses with very little precipitation.\n2. All deserts are hot like the Sahara and Thar deserts.\n3. The Thar Desert is located in the northwest of the Indian Subcontinent.\n4. Despite harsh conditions, humans have adapted to most deserts.\n\nHow many of the above statements are correct?", "options": ["(a) Only one", "(b) Only two", "(c) Only three", "(d) All four"], "answer": "c", "explanation": "**Answer: (c) Only three**\n\n**Detailed Explanation:**\n\n**Statement 1 is CORRECT**: The text defines: \"Deserts are considered to be large and dry expanses with very little precipitation.\"\n\n**Statement 2 is INCORRECT**: Not all deserts are hot. The text explicitly states: \"Some deserts are hot, like the Sahara Desert in Africa or the Thar Desert in the northwest of the Indian Subcontinent. Others are cold, like the Gobi Desert in Asia. (Some experts also describe the Antarctica continent as a desert.)\"\n\n**Statement 3 is CORRECT**: As quoted above, the text mentions: \"the Thar Desert in the northwest of the Indian Subcontinent.\"\n\n**Statement 4 is CORRECT**: The text states: \"Despite harsh living conditions, humans have adapted to most of the deserts. In India, communities living in the Thar Desert, or migrating through it, hold rich cultural traditions, such as folk songs and legends, related to the desert.\"\n\n**Knowledge Enrichment**:\n- The classification of deserts is based on precipitation, not temperature. A desert typically receives less than 250mm (10 inches) of annual rainfall.\n- Cold deserts like the Gobi Desert experience harsh winters with temperatures dropping below freezing, unlike hot deserts.\n- Antarctica is technically the largest desert on Earth (about 14 million sq km) as it receives very little precipitation (mostly in the form of snow).\n- The Thar Desert (also called the Great Indian Desert) covers parts of Rajasthan, Gujarat, Haryana, and Punjab in India, and extends into Pakistan.\n- Desert flora and fauna are uniquely adapted to survive with minimal water—cacti store water, camels can go without water for days, and many desert animals are nocturnal to avoid daytime heat.\n- The text concludes: \"The diverse ways in which humans have made all landforms their home is a testimony to our adaptability and resilience.\"\n- The five tiṇais of ancient Tamil Sangam poetry include \"Pālai\" (arid, desert-like regions) associated with journeying and fighting.", "source": "Direct", "nature": "Conceptual" }, { "id": 20, "difficulty": "Difficult", "chapter": "Landforms and Life", "question": "Consider the following pairs regarding mountain peaks mentioned in the textbook:\n\n| Mountain Peak    | Description/Location                  |\n|------------------|---------------------------------------|\n| 1. Mount Everest | Highest peak in the world at 8,849 m  |\n| 2. Mount Anamudi | Highest mountain in south India       |\n| 3. Mont Blanc    | Highest mountain of the Alps in Western Europe |\n\nConsider the following statements:\n1. Kanchenjunga is located between Nepal and Sikkim.\n2. The Himalayas are described in Kālidāsa's poem Kumārasambhava.\n\nHow many of the above pairs and statements are correct?", "options": ["(a) Two pairs and one statement", "(b) All three pairs and both statements", "(c) Two pairs and both statements", "(d) All three pairs and one statement"], "answer": "b", "explanation": "**Answer: (b) All three pairs and both statements**\n\n**Detailed Explanation:**\n\nAll three pairs are correctly matched:\n\n**Pair 1 is CORRECT**: The text explicitly mentions in the \"Don't Miss Out\" section: \"Mount Everest, the highest mountain in the world at 8,849 m, has many names.\"\n\n**Pair 2 is CORRECT**: The text states: \"Anamudi (in Kerala, also known as 'Anai Peak') is the highest mountain in south India.\"\n\n**Pair 3 is CORRECT**: The text mentions: \"Mont Blanc in Western Europe is the highest mountain of the Alps.\"\n\nBoth statements are also correct:\n\n**Statement 1 is CORRECT**: The text clearly states: \"Mount Everest (between Tibet (China) and Nepal) and Kanchenjunga (between Nepal and the Indian state of Sikkim) are the two highest peaks of the Himalayan range.\"\n\n**Statement 2 is CORRECT**: The text includes verses from Kālidāsa's poem: \"Here are two verses from a long poem by Kālidāsa, who lived at least 1,500 years ago and is often considered to be the greatest poet of ancient India. The poem, Kumārasambhava, begins with an invocation to the Himalayas.\"\n\n**Knowledge Enrichment**:\n- Mount Everest has multiple names: Tibetans call it \"Chomolungma\" (Mother Goddess of the World), and Nepalis call it \"Sagarmatha\" (Goddess of the Sky).\n- Mount Kailash in Tibet is held sacred by followers of Hinduism, Buddhism, Jainism, and Bon religion—showing the reverence for mountain summits across cultures.\n- Kālidāsa's description mentions: \"In the north rises Himālaya, the Lord of mountains, like a living god, who measures the Earth and stretches from the western to the eastern oceans.\"\n- The \"western to the eastern oceans\" refer to the Arabian Sea and Bay of Bengal, as discussed in the textbook.\n- Gangā is mentioned in the poem because the Ganga (Ganges) originates in the Himalayas.\n- Fig. 3.3 shows the relative heights of six mountains: Mount Everest (highest), Mount Aconcagua (Andes), Mount Kilimanjaro (Africa), Mont Blanc (Alps), Kanchenjunga (Himalayas), and Mount Anamudi (Kerala).\n- Mount Aconcagua (in South America) is the highest peak of the Andes, and Mount Kilimanjaro in eastern Africa is an isolated mountain not part of any range.\n- The textbook emphasizes the cultural significance of mountains: \"Many traditional communities around the world consider mountains to be sacred places and worship them.\"", "source": "Direct", "nature": "Factual" }];
+
+        // ---- CONFIGURATION ----
+        const SUBMISSION_URL = "https://script.google.com/macros/s/AKfycbxNI3-WbajtJzknIsMcCRr8PY7E6Im-IeVSok4NIHGvJniJ_d4bio5iaa9mSvploGHpfg/exec";
+        const MARKS_CORRECT = 2.00;
+        const MARKS_INCORRECT = -0.67;
+        const MARKS_UNATTEMPTED = 0;
+
+        const REMARK_OPTIONS = [
+            "Lack of Revision - Difficulty in Recalling Relevant Information",
+            "Panic during Test",
+            "Lack of Understanding",
+            "Doubtful about the Answer - Difficulty in Eliminating Wrong Choices",
+            "Misinterpretation of Question",
+            "Overemphasis on Previous Questions & Incorrect Prioritization"
+        ];
+
+        // ---- STATE ----
+        let currentQuestion = 0;
+        let score = 0;
+        let totalMarks = 0;
+        let answered = false;
+        let suretySelected = false;
+        let studentName = "";
+        let userAnswers = []; // Array of per-question analysis objects
+
+        function init() {
+            document.getElementById('startScreen').style.display = 'block';
+            document.getElementById('quizApp').style.display = 'none';
+        }
+
+        function startQuiz() {
+            const nameInput = document.getElementById('studentName');
+            if (nameInput.value.trim() === "") { alert("Please enter your name to start."); return; }
+            studentName = nameInput.value.trim();
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('quizApp').style.display = 'block';
+            document.getElementById('totalQuestions').textContent = questionsData.length;
+            showQuestion(currentQuestion);
+            updateProgress();
+        }
+
+        function showQuestion(index) {
+            answered = false;
+            suretySelected = false;
+            const quizContainer = document.getElementById('quizContainer');
+            const q = questionsData[index];
+
+            quizContainer.innerHTML = `
+        <div class="question-container active">
+            <div class="question-header">
+                <div class="question-number">Question ${index + 1} of ${questionsData.length}</div>
+                <div class="difficulty-badge difficulty-${q.difficulty.toLowerCase()}">${q.difficulty}</div>
+            </div>
+            <div class="chapter-tag">${q.chapter}</div>
+            <div class="question-text">${q.question}</div>
+
+            <div class="surety-section" id="suretySection">
+                <div class="surety-label">🎯 How confident are you about this question?</div>
+                <div class="surety-options">
+                    <div class="surety-btn" onclick="selectSurety('100%', this)">100% Sure</div>
+                    <div class="surety-btn" onclick="selectSurety('50%', this)">50% Sure</div>
+                    <div class="surety-btn" onclick="selectSurety('33%', this)">33% Sure</div>
+                    <div class="surety-btn" onclick="selectSurety('Blind Guess', this)">Blind Guess</div>
+                </div>
+            </div>
+
+            <div class="options" id="optionsContainer">
+                ${q.options.map((opt, i) => `
+                    <div class="option locked" id="opt${i}" onclick="selectOption(${i}, '${String.fromCharCode(97 + i)}')">
+                        ${opt}
+                    </div>
+                `).join('')}
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+
+            <div class="remark-section" id="remarkSection">
+                <div class="remark-title">📝 Remark - Reason for Incorrect/Unattempted Answer</div>
+                <div class="remark-chips">
+                    ${REMARK_OPTIONS.map((r, i) => `
+                        <div class="remark-chip" id="remarkChip${i}" onclick="toggleRemark(${i})">${r}</div>
+                    `).join('')}
+                </div>
+                <textarea class="remark-text" id="remarkText" placeholder="Add additional remarks (optional)..."></textarea>
+            </div>
+
+            <div class="navigation">
+                ${index > 0 ? '<button class="btn btn-secondary" onclick="previousQuestion()">← Previous</button>' : '<div></div>'}
+                <button class="btn btn-primary" id="skipBtn" onclick="skipQuestion()" style="background:#ff9800;">Skip ⏭️</button>
+                ${index < questionsData.length - 1 ?
+                    '<button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Next →</button>' :
+                    '<button class="btn btn-primary" id="nextBtn" onclick="showResults()" disabled>Finish Quiz</button>'
+                }
+            </div>
+        </div>
+    `;
+            updateInfo();
+        }
+
+        function selectSurety(value, el) {
+            document.querySelectorAll('.surety-btn').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+            suretySelected = true;
+            // Unlock options
+            document.querySelectorAll('.option').forEach(o => { o.classList.remove('locked'); });
+            // Store surety for this question
+            if (!userAnswers[currentQuestion]) userAnswers[currentQuestion] = {};
+            userAnswers[currentQuestion].surety = value;
+        }
+
+        function selectOption(index, letter) {
+            if (answered) return;
+            if (!suretySelected) { alert("Please select your confidence level first."); return; }
+
+            answered = true;
+            const q = questionsData[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            const nextBtn = document.getElementById('nextBtn');
+            const skipBtn = document.getElementById('skipBtn');
+
+            options.forEach(opt => opt.classList.add('disabled'));
+            skipBtn.style.display = 'none';
+
+            const isCorrect = letter === q.answer;
+            const marks = isCorrect ? MARKS_CORRECT : MARKS_INCORRECT;
+            if (isCorrect) score++;
+            totalMarks += marks;
+
+            if (isCorrect) {
+                options[index].classList.add('correct');
+                feedback.className = 'feedback correct-feedback show';
+                feedback.innerHTML = `<div class="feedback-title">✓ Correct! (+${MARKS_CORRECT} marks)</div><div class="feedback-text">${q.explanation}</div>`;
+            } else {
+                options[index].classList.add('incorrect');
+                const correctIdx = q.answer.charCodeAt(0) - 97;
+                options[correctIdx].classList.add('correct');
+                feedback.className = 'feedback incorrect-feedback show';
+                feedback.innerHTML = `<div class="feedback-title">✗ Incorrect (${MARKS_INCORRECT} marks)</div><div class="feedback-text">${q.explanation}</div>`;
+                // Show remark section for incorrect
+                document.getElementById('remarkSection').classList.add('show');
+            }
+
+            userAnswers[currentQuestion] = {
+                ...userAnswers[currentQuestion],
+                questionId: q.id,
+                selected: letter,
+                correctAnswer: q.answer,
+                isCorrect: isCorrect,
+                attempt: isCorrect ? 'Correct' : 'Incorrect',
+                marks: marks,
+                source: q.source || 'Direct',
+                difficulty: q.difficulty,
+                nature: q.nature || 'Conceptual',
+                remarks: [],
+                remarkText: ''
+            };
+
+            nextBtn.disabled = false;
+            updateInfo();
+        }
+
+        function skipQuestion() {
+            if (!suretySelected) {
+                // Auto-set surety for skipped
+                if (!userAnswers[currentQuestion]) userAnswers[currentQuestion] = {};
+                userAnswers[currentQuestion].surety = 'N/A';
+            }
+
+            const q = questionsData[currentQuestion];
+            userAnswers[currentQuestion] = {
+                ...userAnswers[currentQuestion],
+                questionId: q.id,
+                selected: null,
+                correctAnswer: q.answer,
+                isCorrect: false,
+                attempt: 'Unanswered',
+                marks: MARKS_UNATTEMPTED,
+                surety: userAnswers[currentQuestion]?.surety || 'N/A',
+                source: q.source || 'Direct',
+                difficulty: q.difficulty,
+                nature: q.nature || 'Conceptual',
+                remarks: [],
+                remarkText: ''
+            };
+
+            // Show remark for skipped
+            answered = true;
+            document.getElementById('remarkSection').classList.add('show');
+            document.getElementById('skipBtn').style.display = 'none';
+            document.getElementById('nextBtn').disabled = false;
+
+            // Show correct answer
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.add('disabled'));
+            const correctIdx = q.answer.charCodeAt(0) - 97;
+            options[correctIdx].classList.add('correct');
+
+            const feedback = document.getElementById('feedback');
+            feedback.className = 'feedback incorrect-feedback show';
+            feedback.innerHTML = `<div class="feedback-title">⏭️ Skipped (0 marks)</div><div class="feedback-text">${q.explanation}</div>`;
+        }
+
+        function toggleRemark(idx) {
+            const chip = document.getElementById('remarkChip' + idx);
+            chip.classList.toggle('selected');
+        }
+
+        function collectRemarks() {
+            const selected = [];
+            REMARK_OPTIONS.forEach((r, i) => {
+                if (document.getElementById('remarkChip' + i)?.classList.contains('selected')) selected.push(r);
+            });
+            const text = document.getElementById('remarkText')?.value || '';
+            if (userAnswers[currentQuestion]) {
+                userAnswers[currentQuestion].remarks = selected;
+                userAnswers[currentQuestion].remarkText = text;
+            }
+        }
+
+        function nextQuestion() {
+            collectRemarks();
+            if (currentQuestion < questionsData.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+                updateProgress();
+            }
+        }
+
+        function previousQuestion() {
+            collectRemarks();
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+                updateProgress();
+            }
+        }
+
+        function updateInfo() {
+            document.getElementById('currentQuestionDisplay').textContent = currentQuestion + 1;
+            document.getElementById('scoreDisplay').textContent = score;
+            document.getElementById('marksDisplay').textContent = totalMarks.toFixed(2);
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questionsData.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        // ---- ANALYSIS FUNCTIONS ----
+        function buildAnalysis() {
+            const analysis = { surety: {}, source: {}, difficulty: {} };
+            const categories = {
+                surety: ['100%', '50%', '33%', 'Blind Guess'],
+                source: ['Direct', 'Indirect', 'Unseen'],
+                difficulty: ['Easy', 'Moderate', 'Difficult']
+            };
+
+            // Initialize
+            for (const dim of Object.keys(categories)) {
+                for (const cat of categories[dim]) {
+                    analysis[dim][cat] = { total: 0, correct: 0, incorrect: 0, unanswered: 0 };
+                }
+            }
+
+            userAnswers.forEach(a => {
+                if (!a) return;
+                // Surety
+                const s = a.surety || 'N/A';
+                if (analysis.surety[s]) {
+                    analysis.surety[s].total++;
+                    if (a.attempt === 'Correct') analysis.surety[s].correct++;
+                    else if (a.attempt === 'Incorrect') analysis.surety[s].incorrect++;
+                    else analysis.surety[s].unanswered++;
+                }
+                // Source
+                const src = a.source || 'Direct';
+                if (analysis.source[src]) {
+                    analysis.source[src].total++;
+                    if (a.attempt === 'Correct') analysis.source[src].correct++;
+                    else if (a.attempt === 'Incorrect') analysis.source[src].incorrect++;
+                    else analysis.source[src].unanswered++;
+                }
+                // Difficulty
+                const d = a.difficulty || 'Easy';
+                if (analysis.difficulty[d]) {
+                    analysis.difficulty[d].total++;
+                    if (a.attempt === 'Correct') analysis.difficulty[d].correct++;
+                    else if (a.attempt === 'Incorrect') analysis.difficulty[d].incorrect++;
+                    else analysis.difficulty[d].unanswered++;
+                }
+            });
+            return { analysis, categories };
+        }
+
+        function renderAnalysisTable(data, categories, dimension, labelClass) {
+            const labels = { surety: '🎯 By Confidence Level', source: '📚 By Source', difficulty: '📊 By Difficulty' };
+            let rows = '';
+            let totals = { total: 0, correct: 0, incorrect: 0, unanswered: 0 };
+
+            categories.forEach(cat => {
+                const d = data[cat];
+                totals.total += d.total; totals.correct += d.correct;
+                totals.incorrect += d.incorrect; totals.unanswered += d.unanswered;
+                const accuracy = d.total > 0 ? ((d.correct / d.total) * 100).toFixed(0) + '%' : '-';
+                const isConcern = d.total > 0 && (d.correct / d.total) < 0.5;
+                rows += `<tr>
+            <td>${cat}</td><td>${d.total}</td>
+            <td style="color:#4caf50">${d.correct}</td>
+            <td class="${isConcern ? 'concern' : ''}">${d.incorrect}</td>
+            <td>${d.unanswered}</td>
+            <td class="${isConcern ? 'concern' : ''}">${accuracy}</td>
+        </tr>`;
+            });
+
+            const totalAcc = totals.total > 0 ? ((totals.correct / totals.total) * 100).toFixed(0) + '%' : '-';
+            rows += `<tr>
+        <td>Overall</td><td>${totals.total}</td><td style="color:#4caf50">${totals.correct}</td>
+        <td>${totals.incorrect}</td><td>${totals.unanswered}</td><td>${totalAcc}</td>
+    </tr>`;
+
+            return `<div class="analysis-table-wrapper">
+        <div class="analysis-table-label ${labelClass}">${labels[dimension]}</div>
+        <table class="analysis-table">
+            <tr><th>Category</th><th>Total</th><th>✅ Correct</th><th>❌ Incorrect</th><th>⬜ Skip</th><th>Accuracy</th></tr>
+            ${rows}
+        </table>
+    </div>`;
+        }
+
+        // ---- REMARKS SECTION FOR DASHBOARD ----
+        function renderRemarksSection() {
+            // Collect all remarks from incorrect/unanswered
+            const remarked = userAnswers.filter(a => a && (a.attempt === 'Incorrect' || a.attempt === 'Unanswered'));
+            if (remarked.length === 0) return '';
+
+            // Frequency table
+            const freq = {};
+            REMARK_OPTIONS.forEach(r => freq[r] = 0);
+            remarked.forEach(a => {
+                if (a.remarks && a.remarks.length > 0) {
+                    a.remarks.forEach(r => { if (freq[r] !== undefined) freq[r]++; });
+                }
+            });
+
+            let freqRows = '';
+            REMARK_OPTIONS.forEach(r => {
+                if (freq[r] > 0) {
+                    const barWidth = Math.round((freq[r] / remarked.length) * 100);
+                    freqRows += `<tr>
+                        <td style="text-align:left;font-weight:600;font-size:12px;">${r}</td>
+                        <td style="text-align:center;font-weight:bold;">${freq[r]}</td>
+                        <td style="padding:8px 12px;">
+                            <div style="background:#fff3e0;border-radius:4px;overflow:hidden;height:18px;">
+                                <div style="background:linear-gradient(90deg,#ff9800,#e65100);height:100%;width:${barWidth}%;border-radius:4px;transition:width 0.5s;"></div>
+                            </div>
+                        </td>
+                    </tr>`;
+                }
+            });
+
+            // Per-question remarks
+            let perQuestion = '';
+            remarked.forEach(a => {
+                const qIdx = userAnswers.indexOf(a);
+                const chipRemarks = (a.remarks && a.remarks.length > 0) ? a.remarks : [];
+                const freeText = a.remarkText || '';
+                if (chipRemarks.length === 0 && !freeText) return;
+
+                const chips = chipRemarks.map(r =>
+                    `<span style="display:inline-block;padding:4px 10px;margin:3px;border:1.5px solid #ffb74d;border-radius:15px;background:#fff8e1;color:#e65100;font-size:11px;">${r}</span>`
+                ).join('');
+                const note = freeText ? `<div style="margin-top:4px;font-size:11px;color:#555;font-style:italic;">📝 "${freeText}"</div>` : '';
+
+                perQuestion += `<div style="padding:10px 14px;margin-bottom:8px;background:#fafafa;border-left:4px solid ${a.attempt === 'Incorrect' ? '#f44336' : '#ff9800'};border-radius:6px;">
+                    <div style="font-weight:bold;font-size:13px;color:#333;margin-bottom:5px;">
+                        Q${qIdx + 1} – <span style="color:${a.attempt === 'Incorrect' ? '#c62828' : '#e65100'};">${a.attempt}</span>
+                    </div>
+                    <div>${chips}</div>
+                    ${note}
+                </div>`;
+            });
+
+            return `
+            <div class="analysis-section" style="margin-top:30px;">
+                <div class="analysis-table-label" style="background:#fff3e0;color:#e65100;font-size:15px;font-weight:bold;padding:10px 14px;border-radius:8px 8px 0 0;">
+                    📝 Reasons for Incorrect / Unattempted Answers
+                </div>
+                ${freqRows ? `
+                <div style="background:white;border:1px solid #ffe0b2;border-radius:0 0 8px 8px;padding:15px;margin-bottom:15px;">
+                    <div style="font-weight:bold;color:#e65100;margin-bottom:10px;font-size:14px;">📊 Remark Frequency</div>
+                    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                        <tr style="background:#1a5490;color:white;">
+                            <th style="padding:8px 12px;text-align:left;">Reason</th>
+                            <th style="padding:8px 12px;text-align:center;width:60px;">Count</th>
+                            <th style="padding:8px 12px;text-align:left;width:30%;">Frequency</th>
+                        </tr>
+                        ${freqRows}
+                    </table>
+                </div>` : ''}
+                ${perQuestion ? `
+                <div style="background:white;border:1px solid #ffe0b2;border-radius:8px;padding:15px;">
+                    <div style="font-weight:bold;color:#e65100;margin-bottom:10px;font-size:14px;">🔍 Per-Question Remarks</div>
+                    ${perQuestion}
+                </div>` : ''}
+            </div>`;
+        }
+
+        function showResults() {
+            collectRemarks();
+            document.getElementById('quizContainer').style.display = 'none';
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.classList.add('show');
+
+            const percentage = (score / questionsData.length * 100).toFixed(1);
+            const maxMarks = questionsData.length * MARKS_CORRECT;
+            const incorrect = userAnswers.filter(a => a && a.attempt === 'Incorrect').length;
+            const unanswered = userAnswers.filter(a => a && a.attempt === 'Unanswered').length;
+
+            let grade, color;
+            if (percentage >= 90) { grade = 'Excellent 🏆'; color = '#4caf50'; }
+            else if (percentage >= 75) { grade = 'Very Good 🌟'; color = '#8bc34a'; }
+            else if (percentage >= 60) { grade = 'Good 👍'; color = '#ffc107'; }
+            else if (percentage >= 40) { grade = 'Average 📚'; color = '#ff9800'; }
+            else { grade = 'Needs Improvement 📖'; color = '#f44336'; }
+
+            const { analysis, categories } = buildAnalysis();
+
+            resultsDiv.innerHTML = `
+        <h2 style="color: #1a5490; margin-bottom: 20px;">📊 TestWise Performance Analysis</h2>
+        <div class="score-circle" style="background: linear-gradient(135deg, ${color}, ${color}dd);">
+            <span>${score}/${questionsData.length}</span>
+        </div>
+        <div class="score-details">
+            <div class="score-row"><span>Student:</span><strong>${studentName}</strong></div>
+            <div class="score-row"><span>Total Questions:</span><strong>${questionsData.length}</strong></div>
+            <div class="score-row"><span>Correct:</span><strong style="color:#4caf50">${score}</strong></div>
+            <div class="score-row"><span>Incorrect:</span><strong style="color:#f44336">${incorrect}</strong></div>
+            <div class="score-row"><span>Unanswered:</span><strong style="color:#ff9800">${unanswered}</strong></div>
+            <div class="score-row"><span>Percentage:</span><strong>${percentage}%</strong></div>
+            <div class="score-row"><span>Performance:</span><strong>${grade}</strong></div>
+        </div>
+        <div class="marks-info">
+            <div class="marks-item"><div class="marks-label">Total Marks</div><div class="marks-value">${totalMarks.toFixed(2)} / ${maxMarks.toFixed(2)}</div></div>
+            <div class="marks-item"><div class="marks-label">Marks Gained</div><div class="marks-value marks-positive">+${(score * MARKS_CORRECT).toFixed(2)}</div></div>
+            <div class="marks-item"><div class="marks-label">Negative Marks</div><div class="marks-value marks-negative">${(incorrect * MARKS_INCORRECT).toFixed(2)}</div></div>
+        </div>
+        <div class="analysis-section">
+            <div class="analysis-title">📈 Detailed Analysis</div>
+            ${renderAnalysisTable(analysis.surety, categories.surety, 'surety', 'label-surety')}
+            ${renderAnalysisTable(analysis.source, categories.source, 'source', 'label-source')}
+            ${renderAnalysisTable(analysis.difficulty, categories.difficulty, 'difficulty', 'label-difficulty')}
+        </div>
+        ${renderRemarksSection()}
+        <button class="btn btn-download" onclick="generatePDF()">📥 Download PDF Report</button>
+        <button class="btn btn-primary" style="margin-top:10px;" onclick="restartQuiz()">🔄 Restart Quiz</button>
+        <div id="submitStatus" style="margin-top:15px;"></div>
+    `;
+
+            // Submit to Google Sheet
+            if (SUBMISSION_URL) {
+                const data = {
+                    name: studentName, score, total: questionsData.length,
+                    percentage: percentage + "%", marks: totalMarks.toFixed(2),
+                    maxMarks: maxMarks.toFixed(2), incorrect, unanswered
+                };
+                fetch(SUBMISSION_URL, {
+                    method: 'POST', mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+                }).then(() => {
+                    document.getElementById('submitStatus').innerHTML = '<p style="color:green;font-weight:bold;">✓ Results submitted successfully!</p>';
+                }).catch(err => console.error("Error:", err));
+            }
+        }
+
+        // ---- PDF GENERATION (Reference-style Professional Report) ----
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+            const pageW = doc.internal.pageSize.getWidth();
+            const pageH = doc.internal.pageSize.getHeight();
+            const margin = 15;
+            const contentW = pageW - margin * 2;
+            let y = 0;
+
+            // ======== COLOR PALETTE (matching reference) ========
+            const C = {
+                gold: [178, 144, 72],
+                goldLight: [245, 237, 216],
+                darkText: [40, 40, 40],
+                bodyText: [60, 60, 60],
+                green: [46, 125, 50],
+                red: [198, 40, 40],
+                grey: [130, 130, 130],
+                headerBg: [26, 84, 144],
+                white: [255, 255, 255],
+                lightBg: [248, 248, 248],
+                borderGold: [200, 170, 100],
+            };
+
+            // ======== COMPUTED DATA ========
+            const pct = (score / questionsData.length * 100).toFixed(1);
+            const incorrect = userAnswers.filter(a => a && a.attempt === 'Incorrect').length;
+            const unanswered = userAnswers.filter(a => a && a.attempt === 'Unanswered').length;
+            const attempted = questionsData.length - unanswered;
+            const accuracy = attempted > 0 ? ((score / attempted) * 100).toFixed(1) : '0.0';
+            const marksGained = (score * MARKS_CORRECT);
+            const marksLost = Math.abs(incorrect * MARKS_INCORRECT);
+            const maxMarks = questionsData.length * MARKS_CORRECT;
+            const { analysis, categories } = buildAnalysis();
+
+            // Chapter-wise data
+            const chapData = {};
+            userAnswers.forEach((a, i) => {
+                if (!a) return;
+                const ch = questionsData[i].chapter;
+                if (!chapData[ch]) chapData[ch] = { total: 0, correct: 0, incorrect: 0, unanswered: 0, score: 0 };
+                chapData[ch].total++;
+                if (a.attempt === 'Correct') { chapData[ch].correct++; chapData[ch].score += MARKS_CORRECT; }
+                else if (a.attempt === 'Incorrect') { chapData[ch].incorrect++; chapData[ch].score += MARKS_INCORRECT; }
+                else { chapData[ch].unanswered++; }
+            });
+
+            // ======== HELPER FUNCTIONS ========
+            function addHeader() {
+                // Brand name
+                doc.setFontSize(18);
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(...C.darkText);
+                doc.text('UPSC SIDDH', pageW / 2, 18, { align: 'center' });
+
+                // Subtitle
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'italic');
+                doc.setTextColor(...C.grey);
+                doc.text('Mindful Preparation for UPSC  |  by Siddhartha Sir', pageW / 2, 24, { align: 'center' });
+
+                // Gold separator line
+                doc.setDrawColor(...C.gold);
+                doc.setLineWidth(0.8);
+                doc.line(margin, 27, pageW - margin, 27);
+
+                return 32;
+            }
+
+            function addFooter(pageNum) {
+                const fy = pageH - 10;
+                doc.setDrawColor(...C.gold);
+                doc.setLineWidth(0.3);
+                doc.line(margin, fy - 3, pageW - margin, fy - 3);
+
+                doc.setFontSize(7);
+                doc.setFont('helvetica', 'italic');
+                doc.setTextColor(...C.grey);
+                doc.text('UPSC SIDDH  |  Mindful Preparation for UPSC  |  by Siddhartha Sir', margin, fy);
+                doc.text('Page ' + pageNum, pageW - margin, fy, { align: 'right' });
+            }
+
+            function checkPage(needed) {
+                if (y + needed > pageH - 20) {
+                    addFooter(doc.internal.getNumberOfPages());
+                    doc.addPage();
+                    y = addHeader();
+                    return true;
+                }
+                return false;
+            }
+
+            function sectionTitle(text) {
+                checkPage(15);
+                // Gold bar accent (like reference)
+                doc.setFillColor(...C.gold);
+                doc.rect(margin, y - 4, 3, 10, 'F');
+
+                doc.setFontSize(16);
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(...C.darkText);
+                doc.text(text, margin + 6, y + 3);
+                y += 12;
+            }
+
+            function drawCard(x, cy, w, h, topColor, label, value) {
+                // Card top bar
+                doc.setFillColor(...topColor);
+                doc.roundedRect(x, cy, w, 3, 1.5, 1.5, 'F');
+                // Card body
+                doc.setFillColor(255, 255, 255);
+                doc.setDrawColor(220, 220, 220);
+                doc.roundedRect(x, cy + 3, w, h - 3, 0, 0, 'FD');
+
+                // Value
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(...C.darkText);
+                doc.text(String(value), x + w / 2, cy + h / 2 + 1, { align: 'center' });
+
+                // Label
+                doc.setFontSize(7);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(...C.grey);
+                doc.text(label, x + w / 2, cy + h - 3, { align: 'center' });
+            }
+
+            // ======== PAGE 1: SCORE OVERVIEW ========
+            y = addHeader();
+
+            // Report Title
+            doc.setFontSize(20);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...C.darkText);
+            doc.text('Student Performance Analysis', pageW / 2, y + 2, { align: 'center' });
+            y += 10;
+
+            // Subject & Student Info
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(...C.bodyText);
+            doc.text('Subject: Polity & Geography  |  Theme A: India and the World', pageW / 2, y, { align: 'center' });
+            y += 5;
+            doc.text(`Student: ${studentName}  |  Date: ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}`, pageW / 2, y, { align: 'center' });
+            y += 3;
+
+            // Gold separator
+            doc.setDrawColor(...C.gold);
+            doc.setLineWidth(0.5);
+            doc.line(margin + 30, y, pageW - margin - 30, y);
+            y += 8;
+
+            // === SCORE OVERVIEW CARDS ===
+            sectionTitle('Score Overview');
+
+            const cardW = (contentW - 12) / 4; // 4 cards per row, 4mm gap
+            const cardH = 24;
+            const gap = 4;
+            const startX = margin;
+
+            // Row 1: Net Score, Percentage, Accuracy, Attempted
+            const row1Cards = [
+                { label: 'Net Score', value: totalMarks.toFixed(2) + ' / ' + maxMarks.toFixed(0), color: C.gold },
+                { label: 'Percentage', value: pct + '%', color: C.gold },
+                { label: 'Accuracy', value: accuracy + '%', color: C.green },
+                { label: 'Attempted', value: attempted + ' / ' + questionsData.length, color: C.headerBg },
+            ];
+            row1Cards.forEach((c, i) => {
+                drawCard(startX + i * (cardW + gap), y, cardW, cardH, c.color, c.label, c.value);
+            });
+            y += cardH + 6;
+
+            // Row 2: Correct, Wrong, Unattempted, Marks Gained, Marks Lost
+            const row2W = (contentW - 16) / 5;
+            const row2Cards = [
+                { label: 'Correct', value: score, color: C.green },
+                { label: 'Wrong', value: incorrect, color: C.red },
+                { label: 'Unattempted', value: unanswered, color: C.grey },
+                { label: 'Marks Gained', value: '+' + marksGained.toFixed(2), color: C.green },
+                { label: 'Marks Lost', value: '-' + marksLost.toFixed(2), color: C.red },
+            ];
+            row2Cards.forEach((c, i) => {
+                drawCard(startX + i * (row2W + gap), y, row2W, cardH, c.color, c.label, c.value);
+            });
+            y += cardH + 10;
+
+            // === CHAPTER-WISE PERFORMANCE ===
+            sectionTitle('Chapter-wise Performance');
+
+            const chapRows = [];
+            let chTotals = { total: 0, correct: 0, incorrect: 0, unanswered: 0, score: 0 };
+            Object.keys(chapData).forEach(ch => {
+                const d = chapData[ch];
+                chapRows.push([ch, d.total, d.correct, d.incorrect, d.unanswered, d.score.toFixed(2)]);
+                chTotals.total += d.total; chTotals.correct += d.correct;
+                chTotals.incorrect += d.incorrect; chTotals.unanswered += d.unanswered;
+                chTotals.score += d.score;
+            });
+            chapRows.push(['TOTAL', chTotals.total, chTotals.correct, chTotals.incorrect, chTotals.unanswered, chTotals.score.toFixed(2)]);
+
+            doc.autoTable({
+                startY: y,
+                head: [['Chapter', 'Total', 'Correct', 'Wrong', 'Unattempted', 'Score']],
+                body: chapRows,
+                margin: { left: margin, right: margin },
+                theme: 'grid',
+                headStyles: { fillColor: C.headerBg, textColor: C.white, fontSize: 8, fontStyle: 'bold', halign: 'center' },
+                bodyStyles: { fontSize: 8, textColor: C.bodyText, halign: 'center' },
+                columnStyles: { 0: { halign: 'left', cellWidth: 60 } },
+                alternateRowStyles: { fillColor: [245, 247, 250] },
+                didParseCell: function (data) {
+                    // Last row = TOTAL, make bold
+                    if (data.section === 'body' && data.row.index === chapRows.length - 1) {
+                        data.cell.styles.fontStyle = 'bold';
+                        data.cell.styles.fillColor = [230, 235, 245];
+                    }
+                    // Color correct green, wrong red
+                    if (data.section === 'body' && data.column.index === 2) data.cell.styles.textColor = C.green;
+                    if (data.section === 'body' && data.column.index === 3 && parseInt(data.cell.raw) > 0) data.cell.styles.textColor = C.red;
+                }
+            });
+            y = doc.lastAutoTable.finalY + 10;
+
+            // === ANALYSIS TABLES ===
+            const dims = [
+                { key: 'surety', cats: categories.surety, title: 'Analysis by Confidence Level' },
+                { key: 'source', cats: categories.source, title: 'Analysis by Source' },
+                { key: 'difficulty', cats: categories.difficulty, title: 'Analysis by Difficulty' }
+            ];
+
+            dims.forEach(dim => {
+                checkPage(40);
+                // Mini section header with gold accent
+                doc.setFillColor(...C.gold);
+                doc.rect(margin, y - 3, 2.5, 8, 'F');
+                doc.setFontSize(12);
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(...C.darkText);
+                doc.text(dim.title, margin + 5, y + 2);
+                y += 8;
+
+                const rows = [];
+                let totRow = { total: 0, correct: 0, incorrect: 0, unanswered: 0 };
+                dim.cats.forEach(cat => {
+                    const d = analysis[dim.key][cat];
+                    const acc = d.total > 0 ? ((d.correct / d.total) * 100).toFixed(0) + '%' : '-';
+                    rows.push([cat, d.total, d.correct, d.incorrect, d.unanswered, acc]);
+                    totRow.total += d.total; totRow.correct += d.correct;
+                    totRow.incorrect += d.incorrect; totRow.unanswered += d.unanswered;
+                });
+                const totAcc = totRow.total > 0 ? ((totRow.correct / totRow.total) * 100).toFixed(0) + '%' : '-';
+                rows.push(['TOTAL', totRow.total, totRow.correct, totRow.incorrect, totRow.unanswered, totAcc]);
+
+                doc.autoTable({
+                    startY: y,
+                    head: [['Category', 'Total', 'Correct', 'Wrong', 'Skip', 'Accuracy']],
+                    body: rows,
+                    margin: { left: margin, right: margin },
+                    theme: 'grid',
+                    headStyles: { fillColor: C.headerBg, textColor: C.white, fontSize: 8, fontStyle: 'bold', halign: 'center' },
+                    bodyStyles: { fontSize: 8, textColor: C.bodyText, halign: 'center' },
+                    columnStyles: { 0: { halign: 'left', fontStyle: 'bold', cellWidth: 40 } },
+                    alternateRowStyles: { fillColor: [245, 247, 250] },
+                    didParseCell: function (data) {
+                        if (data.section === 'body' && data.row.index === rows.length - 1) {
+                            data.cell.styles.fontStyle = 'bold';
+                            data.cell.styles.fillColor = [230, 235, 245];
+                        }
+                        if (data.section === 'body') {
+                            if (data.column.index === 2) data.cell.styles.textColor = C.green;
+                            if (data.column.index === 3 && parseInt(data.cell.raw) > 0) data.cell.styles.textColor = C.red;
+                            // Highlight low accuracy
+                            if (data.column.index === 5) {
+                                const accVal = parseFloat(data.cell.raw);
+                                if (!isNaN(accVal) && accVal < 50 && data.row.index < rows.length - 1) {
+                                    data.cell.styles.textColor = C.red;
+                                    data.cell.styles.fontStyle = 'bold';
+                                }
+                            }
+                        }
+                    }
+                });
+                y = doc.lastAutoTable.finalY + 8;
+            });
+
+            // Add footer to page 1 (and any overflow pages)
+            addFooter(1);
+
+            // ======== QUESTION-WISE ANALYSIS PAGES ========
+            doc.addPage();
+            let pageNum = 2;
+            y = addHeader();
+            sectionTitle('Question-wise Analysis');
+
+            userAnswers.forEach((a, i) => {
+                if (!a) return;
+                const q = questionsData[i];
+
+                // Estimate space needed for this question block
+                const qText = q.question.replace(/\n/g, ' ');
+                const qLines = doc.splitTextToSize(qText, contentW - 10);
+                const estimatedH = 20 + qLines.length * 3.5 + q.options.length * 5 + 15;
+                if (y + estimatedH > pageH - 25) {
+                    addFooter(pageNum);
+                    doc.addPage();
+                    pageNum++;
+                    y = addHeader();
+                }
+
+                // --- Question header line ---
+                // Q# + chapter
+                doc.setFontSize(10);
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(...C.darkText);
+                const qLabel = `Q${i + 1}. ${q.chapter}`;
+                doc.text(qLabel, margin, y);
+
+                // Status badge on the right
+                let statusText = a.attempt.toUpperCase();
+                let statusColor = C.grey;
+                if (a.attempt === 'Correct') statusColor = C.green;
+                else if (a.attempt === 'Incorrect') statusColor = C.red;
+
+                const statusW = doc.getTextWidth(statusText) + 6;
+                const statusX = pageW - margin - statusW;
+                doc.setFillColor(...statusColor);
+                doc.roundedRect(statusX - 1, y - 3.5, statusW + 2, 5, 1, 1, 'F');
+                doc.setFontSize(7);
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(255, 255, 255);
+                doc.text(statusText, statusX + statusW / 2, y - 0.3, { align: 'center' });
+                y += 5;
+
+                // Tags line: [Difficulty] [Source] [Nature] [Surety]
+                doc.setFontSize(7);
+                doc.setFont('helvetica', 'normal');
+                let tagX = margin;
+                const tags = [
+                    { label: q.difficulty, color: q.difficulty === 'Easy' ? [76, 175, 80] : q.difficulty === 'Moderate' ? [255, 152, 0] : [244, 67, 54] },
+                    { label: q.source || 'Direct', color: [100, 130, 170] },
+                    { label: q.nature || 'Factual', color: [130, 100, 170] },
+                    { label: 'Surety: ' + (a.surety || 'N/A'), color: [150, 130, 80] },
+                ];
+                tags.forEach(tag => {
+                    const tw = doc.getTextWidth(tag.label) + 5;
+                    doc.setFillColor(...tag.color);
+                    doc.roundedRect(tagX, y - 2.8, tw, 4, 1, 1, 'F');
+                    doc.setTextColor(255, 255, 255);
+                    doc.text(tag.label, tagX + tw / 2, y, { align: 'center' });
+                    tagX += tw + 2;
+                });
+                y += 5;
+
+                // Question text
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(...C.bodyText);
+                if (y + qLines.length * 3.5 > pageH - 25) {
+                    addFooter(pageNum);
+                    doc.addPage();
+                    pageNum++;
+                    y = addHeader();
+                }
+                doc.text(qLines, margin + 2, y);
+                y += qLines.length * 3.5 + 2;
+
+                // Answer comparison: Student Answer vs Correct Answer side by side
+                const yourAns = a.selected ? `(${a.selected})` : 'Not Attempted';
+                const correctAns = `(${a.correctAnswer})`;
+
+                doc.setFontSize(8);
+                doc.setFont('helvetica', 'bold');
+
+                // Student's answer
+                doc.setTextColor(...(a.isCorrect ? C.green : (a.selected ? C.red : C.grey)));
+                doc.text(`Student's Answer: ${yourAns}`, margin + 2, y);
+
+                // Correct answer
+                doc.setTextColor(...C.green);
+                doc.text(`Correct Answer: ${correctAns}`, margin + 80, y);
+
+                // Marks
+                doc.setTextColor(...(a.marks >= 0 ? C.green : C.red));
+                doc.text(`Marks: ${a.marks >= 0 ? '+' : ''}${a.marks.toFixed(2)}`, margin + 140, y);
+                y += 5;
+
+                // Remarks (if any)
+                if (a.remarks && a.remarks.length > 0) {
+                    doc.setFontSize(7);
+                    doc.setFont('helvetica', 'italic');
+                    doc.setTextColor(180, 120, 40);
+                    const remarkStr = 'Remark: ' + a.remarks.join('; ');
+                    const remarkLines = doc.splitTextToSize(remarkStr, contentW - 10);
+                    if (y + remarkLines.length * 3 > pageH - 25) {
+                        addFooter(pageNum);
+                        doc.addPage();
+                        pageNum++;
+                        y = addHeader();
+                    }
+                    doc.text(remarkLines, margin + 2, y);
+                    y += remarkLines.length * 3 + 1;
+                    if (a.remarkText) {
+                        doc.text('Note: "' + a.remarkText + '"', margin + 2, y);
+                        y += 4;
+                    }
+                }
+
+                // Separator line
+                doc.setDrawColor(220, 220, 220);
+                doc.setLineWidth(0.2);
+                doc.line(margin, y, pageW - margin, y);
+                y += 5;
+            });
+
+            // ======== REMARKS SUMMARY SECTION ========
+            checkPage(30);
+            sectionTitle('Reasons for Incorrect / Unattempted Answers');
+
+            const remarked = userAnswers.filter(a => a && (a.attempt === 'Incorrect' || a.attempt === 'Unanswered'));
+            if (remarked.length > 0) {
+                const freq = {};
+                REMARK_OPTIONS.forEach(r => freq[r] = 0);
+                remarked.forEach(a => {
+                    if (a.remarks && a.remarks.length > 0) {
+                        a.remarks.forEach(r => { if (freq[r] !== undefined) freq[r]++; });
+                    }
+                });
+
+                const remarkRows = [];
+                REMARK_OPTIONS.forEach(r => {
+                    if (freq[r] > 0) {
+                        remarkRows.push([r, freq[r]]);
+                    }
+                });
+
+                if (remarkRows.length > 0) {
+                    doc.autoTable({
+                        startY: y,
+                        head: [['Reason', 'Frequency']],
+                        body: remarkRows,
+                        margin: { left: margin, right: margin },
+                        theme: 'grid',
+                        headStyles: { fillColor: C.gold, textColor: C.white, fontSize: 8, fontStyle: 'bold' },
+                        bodyStyles: { fontSize: 8, textColor: C.bodyText },
+                        columnStyles: { 0: { cellWidth: 140 }, 1: { halign: 'center', cellWidth: 25 } },
+                        alternateRowStyles: { fillColor: C.goldLight },
+                    });
+                    y = doc.lastAutoTable.finalY + 8;
+                }
+            } else {
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'italic');
+                doc.setTextColor(...C.grey);
+                doc.text('All questions were answered correctly — no remarks recorded.', margin + 2, y);
+                y += 8;
+            }
+
+            // ======== OVERALL ASSESSMENT BOX ========
+            checkPage(40);
+            y += 5;
+
+            // Gold bordered box (like reference)
+            const boxX = margin + 5;
+            const boxW = contentW - 10;
+            const boxPad = 6;
+
+            // Build assessment text
+            let grade;
+            if (parseFloat(pct) >= 90) grade = 'Excellent';
+            else if (parseFloat(pct) >= 75) grade = 'Very Good';
+            else if (parseFloat(pct) >= 60) grade = 'Good';
+            else if (parseFloat(pct) >= 40) grade = 'Average';
+            else grade = 'Needs Improvement';
+
+            const assessmentText = `${studentName} achieved a net score of ${totalMarks.toFixed(2)}/${maxMarks.toFixed(0)} `
+                + `(${pct}%) with an accuracy of ${accuracy}%. `
+                + `Out of ${questionsData.length} questions, ${score} were answered correctly, ${incorrect} incorrectly, `
+                + `and ${unanswered} were left unattempted. `
+                + `Overall performance grade: ${grade}. `
+                + `Focus areas should be identified from the analysis tables above for targeted improvement.`;
+
+            doc.setFontSize(9);
+            const assessLines = doc.splitTextToSize(assessmentText, boxW - boxPad * 2);
+            const boxH = assessLines.length * 4 + 18;
+
+            if (y + boxH > pageH - 25) {
+                addFooter(pageNum);
+                doc.addPage();
+                pageNum++;
+                y = addHeader();
+            }
+
+            // Box background
+            doc.setFillColor(...C.goldLight);
+            doc.setDrawColor(...C.borderGold);
+            doc.setLineWidth(0.6);
+            doc.roundedRect(boxX, y, boxW, boxH, 2, 2, 'FD');
+
+            // Title inside box
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...C.gold);
+            doc.text('OVERALL ASSESSMENT', boxX + boxPad, y + 8);
+
+            // Assessment text
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(...C.bodyText);
+            doc.text(assessLines, boxX + boxPad, y + 15);
+
+            y += boxH + 8;
+
+            // ======== ADD FOOTERS TO ALL REMAINING PAGES ========
+            const totalPages = doc.internal.getNumberOfPages();
+            for (let p = 2; p <= totalPages; p++) {
+                doc.setPage(p);
+                addFooter(p);
+            }
+
+            // ======== SAVE ========
+            doc.save(`Student_Performance_Analysis_${studentName.replace(/\s+/g, '_')}.pdf`);
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0; score = 0; totalMarks = 0; answered = false;
+            suretySelected = false; userAnswers = [];
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('quizContainer').style.display = 'block';
+            init();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+
+</html>

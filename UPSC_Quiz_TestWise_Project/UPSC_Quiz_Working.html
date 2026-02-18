@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPSC MCQ Quiz - Theme A</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a5490 0%, #2e7d32 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 { font-size: 22px; margin-bottom: 8px; }
+        .header p { font-size: 13px; opacity: 0.95; }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 12px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .info-item { text-align: center; flex: 1; }
+        .info-label { font-size: 11px; color: #666; margin-bottom: 4px; }
+        .info-value { font-size: 18px; font-weight: bold; color: #1a5490; }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e0e0e0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            transition: width 0.3s ease;
+        }
+
+        .content { padding: 15px; min-height: 300px; }
+
+        .question-container { display: none; }
+        .question-container.active { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e0e0e0;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .question-number { font-size: 14px; font-weight: bold; color: #1a5490; }
+
+        .difficulty-badge {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .difficulty-easy { background: #4caf50; color: white; }
+        .difficulty-moderate { background: #ff9800; color: white; }
+        .difficulty-difficult { background: #f44336; color: white; }
+
+        .question-text {
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            color: #333;
+            white-space: pre-line;
+        }
+
+        .chapter-tag {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1a5490;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            margin-bottom: 12px;
+        }
+
+        .options { margin-bottom: 20px; }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .option:active { transform: scale(0.98); }
+        .option.selected { background: #1a5490; color: white; border-color: #1a5490; }
+        .option.correct { background: #4caf50; color: white; border-color: #4caf50; }
+        .option.incorrect { background: #f44336; color: white; border-color: #f44336; }
+        .option.disabled { pointer-events: none; opacity: 0.7; }
+
+        .feedback {
+            display: none;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .feedback.show { display: block; }
+        .feedback.correct-feedback { background: #e8f5e9; border-left: 4px solid #4caf50; }
+        .feedback.incorrect-feedback { background: #ffebee; border-left: 4px solid #f44336; }
+        .feedback-title { font-weight: bold; font-size: 15px; margin-bottom: 8px; }
+        .feedback-text { color: #333; white-space: pre-line; }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex: 1;
+        }
+
+        .btn:active { transform: scale(0.95); }
+        .btn-primary { background: #1a5490; color: white; }
+        .btn-secondary { background: #757575; color: white; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .results { display: none; text-align: center; padding: 30px 15px; }
+        .results.show { display: block; }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .score-details {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
+        }
+
+        .score-row:last-child { border-bottom: none; }
+
+        @media (max-width: 768px) {
+            body { padding: 0; }
+            .container { border-radius: 0; min-height: 100vh; }
+            .header h1 { font-size: 20px; }
+            .content { padding: 15px 12px; }
+            .question-text { font-size: 14px; }
+            .option { padding: 12px; font-size: 13px; }
+            .btn { padding: 12px 15px; font-size: 14px; }
+            .navigation { flex-direction: column; }
+            .navigation .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 UPSC CSE Prelims MCQ Practice</h1>
+            <p>Theme A: India and the World – Land and the People</p>
+        </div>
+
+        <div class="quiz-info">
+            <div class="info-item">
+                <div class="info-label">Question</div>
+                <div class="info-value" id="currentQuestion">1</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Total</div>
+                <div class="info-value">20</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Score</div>
+                <div class="info-value" id="score">0</div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar" style="width: 5%"></div>
+        </div>
+
+        <div class="content">
+            <div id="quizContainer"></div>
+
+            <div class="results" id="results">
+                <h2 style="color: #1a5490; margin-bottom: 20px;">🎉 Quiz Completed!</h2>
+                <div class="score-circle" id="scoreCircle">
+                    <span id="finalScore">0/20</span>
+                </div>
+                <div class="score-details">
+                    <div class="score-row">
+                        <span>Total Questions:</span>
+                        <strong>20</strong>
+                    </div>
+                    <div class="score-row">
+                        <span>Correct Answers:</span>
+                        <strong id="resultCorrect" style="color: #4caf50;">0</strong>
+                    </div>
+                    <div class="score-row">
+                        <span>Incorrect Answers:</span>
+                        <strong id="resultIncorrect" style="color: #f44336;">0</strong>
+                    </div>
+                    <div class="score-row">
+                        <span>Percentage:</span>
+                        <strong id="resultPercentage">0%</strong>
+                    </div>
+                    <div class="score-row">
+                        <span>Performance:</span>
+                        <strong id="resultGrade">-</strong>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="restartQuiz()">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/gh/anthropics/claude-code-resources@main/upsc-quiz-data.js"></script>
+    <script>
+        // Fallback data in case CDN doesn't load
+        if (typeof questionsData === 'undefined') {
+            var questionsData = [
+                {id:1,difficulty:"Easy",chapter:"Locating Places on the Earth",question:"Consider the following statements regarding maps:\n1. Political maps show details of countries, states, boundaries and cities.\n2. Physical maps mainly show natural features such as mountains, oceans and rivers.\n3. Thematic maps provide specific kinds of information.\n\nHow many of the above statements are correct?",options:["(a) Only one","(b) Only two","(c) All the three","(d) None"],answer:"c",explanation:"Answer: (c) All the three\n\nAll three statements are correct. Political maps show administrative boundaries, physical maps show natural features, and thematic maps provide specific information."},
+                {id:2,difficulty:"Moderate",chapter:"Locating Places on the Earth",question:"With reference to latitude and longitude, consider the following statements:\n1. The Equator is at latitude 0° and divides the Earth into Northern and Southern Hemispheres.\n2. The Prime Meridian passes through Ujjain in India.\n3. Latitude influences climate, with torrid zones near the Equator and frigid zones near the poles.\n\nWhich of the statements given above is/are correct?",options:["(a) 1 and 2 only","(b) 1 and 3 only","(c) 2 and 3 only","(d) 1, 2 and 3"],answer:"b",explanation:"Answer: (b) 1 and 3 only\n\nStatement 1 is CORRECT. Statement 2 is INCORRECT - the current Prime Meridian passes through Greenwich, London, not Ujjain. Statement 3 is CORRECT."},
+                {id:3,difficulty:"Difficult",chapter:"Locating Places on the Earth",question:"Statement-I: Indian Standard Time (IST) is 5 hours 30 minutes ahead of Greenwich Mean Time (GMT).\n\nStatement-II: India adopted a single standard time to avoid the inconvenience of having multiple local times.\n\nWhich one of the following is correct?",options:["(a) Both statements are correct and Statement-II explains Statement-I","(b) Both statements are correct, but Statement-II does not explain Statement-I","(c) Statement-I is correct, but Statement-II is incorrect","(d) Statement-I is incorrect, but Statement-II is correct"],answer:"a",explanation:"Answer: (a) Both statements are correct and Statement-II explains Statement-I\n\nBoth statements are correct, and Statement-II explains why India has a single IST."},
+                {id:4,difficulty:"Moderate",chapter:"Locating Places on the Earth",question:"Consider the following statements about the International Date Line:\n1. It is located at approximately 180° longitude.\n2. When crossing it eastward, one day is added.\n3. The line is perfectly straight.\n\nHow many of the above statements are correct?",options:["(a) Only one","(b) Only two","(c) All the three","(d) None"],answer:"a",explanation:"Answer: (a) Only one\n\nStatement 1 is CORRECT. Statement 2 is INCORRECT - you SUBTRACT a day going east. Statement 3 is INCORRECT - the line deviates."},
+                {id:5,difficulty:"Easy",chapter:"Oceans and Continents",question:"Which one of the following statements regarding the distribution of water and land on Earth is correct?",options:["(a) Land covers three-fourths of Earth's surface","(b) Water covers almost three-fourths of Earth's surface","(c) Water and land cover equal portions","(d) Land covers more than half"],answer:"b",explanation:"Answer: (b) Water covers almost three-fourths of Earth's surface\n\nWater covers approximately 71% of Earth's surface."},
+                {id:6,difficulty:"Moderate",chapter:"Oceans and Continents",question:"Consider the following statements regarding oceans:\n1. The Pacific Ocean is the largest.\n2. All five oceans are completely separate.\n3. The Arabian Sea and Bay of Bengal are parts of the Indian Ocean.\n\nHow many of the above statements are correct?",options:["(a) Only one","(b) Only two","(c) All the three","(d) None"],answer:"b",explanation:"Answer: (b) Only two\n\nStatements 1 and 3 are CORRECT. Statement 2 is INCORRECT - oceans are interconnected."},
+                {id:7,difficulty:"Difficult",chapter:"Oceans and Continents",question:"Statement-I: More than half of the world's oxygen is produced by oceans' flora.\n\nStatement-II: Marine flora includes algae and seaweeds that carry out photosynthesis.\n\nWhich one of the following is correct?",options:["(a) Both statements are correct and Statement-II explains Statement-I","(b) Both statements are correct, but Statement-II does not explain Statement-I","(c) Statement-I is correct, but Statement-II is incorrect","(d) Statement-I is incorrect, but Statement-II is correct"],answer:"a",explanation:"Answer: (a) Both statements are correct and Statement-II explains Statement-I\n\nMarine flora produces over 50% of Earth's oxygen through photosynthesis."},
+                {id:8,difficulty:"Easy",chapter:"Oceans and Continents",question:"With reference to the 2004 Indian Ocean Tsunami:\n1. It was caused by an earthquake in Indonesia.\n2. In India, only Andaman and Nicobar were affected.\n3. India contributes to the Tsunami Warning System.\n\nWhich statements are correct?",options:["(a) 1 and 2 only","(b) 1 and 3 only","(c) 2 and 3 only","(d) 1, 2 and 3"],answer:"b",explanation:"Answer: (b) 1 and 3 only\n\nStatements 1 and 3 are CORRECT. Statement 2 is INCORRECT - Tamil Nadu and Kerala coasts were also affected."},
+                {id:9,difficulty:"Easy",chapter:"Landforms and Life",question:"Which one of the following correctly describes the three major landforms?",options:["(a) Mountains, valleys, and deserts","(b) Mountains, plateaus, and plains","(c) Hills, rivers, and plains","(d) Mountains, coastlines, and plateaus"],answer:"b",explanation:"Answer: (b) Mountains, plateaus, and plains\n\nThe three major landforms are mountains, plateaus, and plains."},
+                {id:10,difficulty:"Moderate",chapter:"Landforms and Life",question:"Consider the following statements regarding mountains:\n1. The Himalayas are relatively young geologically.\n2. The Aravalli Range has rounded mountains due to erosion.\n3. Mount Everest is the world's highest peak.\n\nHow many statements are correct?",options:["(a) Only one","(b) Only two","(c) All the three","(d) None"],answer:"c",explanation:"Answer: (c) All the three\n\nAll three statements are correct."},
+                {id:11,difficulty:"Difficult",chapter:"Landforms and Life",question:"Statement-I: Plateaus are called 'storehouses of minerals'.\n\nStatement-II: The Deccan Plateau was formed through volcanic activity.\n\nStatement-III: Plateaus are more suitable for agriculture than mountains but less than plains.\n\nWhich is correct?",options:["(a) All three correct and II explains I","(b) All three correct but II does not explain I","(c) I and II correct but III incorrect","(d) I and III correct but II incorrect"],answer:"b",explanation:"Answer: (b) All three statements are correct but Statement-II does not explain Statement-I\n\nAll are correct, but volcanic formation doesn't explain mineral wealth."},
+                {id:12,difficulty:"Moderate",chapter:"Landforms and Life",question:"With reference to life in mountains:\n1. Terrace farming is practiced on mountain slopes.\n2. Bachendri Pal was the first Indian woman to climb Mount Everest in 1984.\n3. Tourism is never beneficial for mountain communities.\n\nWhich statements are correct?",options:["(a) 1 and 2 only","(b) 2 and 3 only","(c) 1 and 3 only","(d) 1, 2 and 3"],answer:"a",explanation:"Answer: (a) 1 and 2 only\n\nStatements 1 and 2 are CORRECT. Statement 3 is INCORRECT - tourism can be beneficial when managed properly."},
+                {id:13,difficulty:"Easy",chapter:"Landforms and Life",question:"Which statement about plains is correct?",options:["(a) Plains are more than 500m above sea level","(b) Floodplains are formed by rivers depositing sediments making soil very fertile","(c) Plains are unsuitable for agriculture","(d) Plains support less population"],answer:"b",explanation:"Answer: (b) Floodplains are formed by rivers depositing sediments making the soil very fertile\n\nThis makes plains ideal for agriculture and settlement."},
+                {id:14,difficulty:"Moderate",chapter:"Landforms and Life",question:"Consider statements about deserts:\n1. Deserts have very little precipitation.\n2. All deserts are hot.\n3. The Thar Desert is in northwest India.\n4. Humans have adapted to most deserts.\n\nHow many are correct?",options:["(a) Only one","(b) Only two","(c) Only three","(d) All four"],answer:"c",explanation:"Answer: (c) Only three\n\nStatements 1, 3, and 4 are CORRECT. Statement 2 is INCORRECT - cold deserts like Gobi also exist."},
+                {id:15,difficulty:"Easy",chapter:"Locating Places on the Earth",question:"With reference to cardinal directions, which is correct?",options:["(a) Four cardinal directions are N, E, W and Central","(b) Intermediate directions include NE, SE, SW and NW","(c) Most maps have 'S' arrow pointing south","(d) Cardinal directions aren't used in digital maps"],answer:"b",explanation:"Answer: (b) Intermediate directions include Northeast, Southeast, Southwest and Northwest\n\nThe four cardinal directions are N, E, S, W. Intermediate directions are NE, SE, SW, NW."},
+                {id:16,difficulty:"Moderate",chapter:"Oceans and Continents",question:"With reference to continents:\n1. There is universal agreement on seven continents.\n2. Europe and Asia form one landmass but are separate continents.\n3. Five Olympic rings represent five inhabited continents.\n\nWhich are correct?",options:["(a) 1 and 2 only","(b) 2 and 3 only","(c) 1 and 3 only","(d) 1, 2 and 3"],answer:"b",explanation:"Answer: (b) 2 and 3 only\n\nStatements 2 and 3 are CORRECT. Statement 1 is INCORRECT - there's no universal agreement on the number."},
+                {id:17,difficulty:"Moderate",chapter:"Oceans and Continents",question:"Consider the following pairs:\n1. Lakshadweep - Arabian Sea\n2. Andaman and Nicobar - Bay of Bengal\n\nStatements:\n1. India has more than 1,300 islands.\n2. Greenland is the largest island.\n\nHow many are correct?",options:["(a) Only one","(b) Only two","(c) Only three","(d) All four"],answer:"d",explanation:"Answer: (d) All four\n\nAll pairs and statements are correct."},
+                {id:18,difficulty:"Difficult",chapter:"Landforms and Life",question:"Consider pairs:\n1. Mount Everest - Highest peak at 8,849m\n2. Mount Anamudi - Highest in south India\n3. Mont Blanc - Highest in the Alps\n\nStatements:\n1. Kanchenjunga is between Nepal and Sikkim.\n2. Himalayas are in Kalidasa's Kumarasambhava.\n\nHow many are correct?",options:["(a) Two pairs and one statement","(b) All three pairs and both statements","(c) Two pairs and both statements","(d) All three pairs and one statement"],answer:"b",explanation:"Answer: (b) All three pairs and both statements\n\nAll pairs and both statements are correct."},
+                {id:19,difficulty:"Moderate",chapter:"Locating Places on the Earth",question:"Consider pairs:\n1. Ujjayini meridian - 75.8°E\n2. India's latitude - 8°N to 37°N\n3. India's longitude - 68°E to 97°E\n\nHow many are correctly matched?",options:["(a) Only one","(b) Only two","(c) All the three","(d) None"],answer:"c",explanation:"Answer: (c) All the three\n\nAll three pairs are correctly matched."},
+                {id:20,difficulty:"Difficult",chapter:"Locating Places on the Earth",question:"With reference to longitude and time:\n1. Earth rotates 360° in 24 hours, means 15° per hour.\n2. Moving eastward, local time increases by 1 hour per 15°.\n3. If it's 12 pm at Greenwich, it's 1 pm at 15°W.\n\nWhich are correct?",options:["(a) 1 and 2 only","(b) 1 and 3 only","(c) 2 and 3 only","(d) 1, 2 and 3"],answer:"a",explanation:"Answer: (a) 1 and 2 only\n\nStatements 1 and 2 are CORRECT. Statement 3 is INCORRECT - at 15°W it would be 11 am, not 1 pm."}
+            ];
+        }
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function init() {
+            showQuestion(currentQuestion);
+            updateProgress();
+        }
+
+        function showQuestion(index) {
+            answered = false;
+            const quizContainer = document.getElementById('quizContainer');
+            const question = questionsData[index];
+
+            const questionHTML = `
+                <div class="question-container active">
+                    <div class="question-header">
+                        <div class="question-number">Question ${index + 1} of 20</div>
+                        <div class="difficulty-badge difficulty-${question.difficulty.toLowerCase()}">${question.difficulty}</div>
+                    </div>
+                    <div class="chapter-tag">${question.chapter}</div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">
+                        ${question.options.map((opt, i) => `
+                            <div class="option" onclick="selectOption(${i}, '${String.fromCharCode(97 + i)}')">
+                                ${opt}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="feedback" id="feedback"></div>
+                    <div class="navigation">
+                        ${index > 0 ? '<button class="btn btn-secondary" onclick="previousQuestion()">← Previous</button>' : '<div></div>'}
+                        ${index < 19 ?
+                            '<button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Next →</button>' :
+                            '<button class="btn btn-primary" id="nextBtn" onclick="showResults()" disabled>Finish</button>'
+                        }
+                    </div>
+                </div>
+            `;
+
+            quizContainer.innerHTML = questionHTML;
+            updateInfo();
+        }
+
+        function selectOption(index, letter) {
+            if (answered) return;
+            answered = true;
+
+            const question = questionsData[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            const nextBtn = document.getElementById('nextBtn');
+
+            options.forEach(opt => opt.classList.add('disabled'));
+
+            const isCorrect = letter === question.answer;
+            if (isCorrect) {
+                score++;
+                options[index].classList.add('correct');
+                feedback.className = 'feedback correct-feedback show';
+                feedback.innerHTML = `<div class="feedback-title">✓ Correct!</div><div class="feedback-text">${question.explanation}</div>`;
+            } else {
+                options[index].classList.add('incorrect');
+                const correctIndex = question.answer.charCodeAt(0) - 97;
+                options[correctIndex].classList.add('correct');
+                feedback.className = 'feedback incorrect-feedback show';
+                feedback.innerHTML = `<div class="feedback-title">✗ Incorrect</div><div class="feedback-text">${question.explanation}</div>`;
+            }
+
+            nextBtn.disabled = false;
+            updateInfo();
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < 19) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+                updateProgress();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+                updateProgress();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function updateInfo() {
+            document.getElementById('currentQuestion').textContent = currentQuestion + 1;
+            document.getElementById('score').textContent = score;
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / 20) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResults() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('results').classList.add('show');
+
+            const percentage = (score / 20 * 100).toFixed(1);
+            const incorrect = 20 - score;
+
+            let grade, color;
+            if (percentage >= 90) { grade = 'Excellent 🏆'; color = '#4caf50'; }
+            else if (percentage >= 75) { grade = 'Very Good 🌟'; color = '#8bc34a'; }
+            else if (percentage >= 60) { grade = 'Good 👍'; color = '#ffc107'; }
+            else if (percentage >= 40) { grade = 'Average 📚'; color = '#ff9800'; }
+            else { grade = 'Needs Improvement 📖'; color = '#f44336'; }
+
+            document.getElementById('scoreCircle').style.background = color;
+            document.getElementById('finalScore').textContent = `${score}/20`;
+            document.getElementById('resultCorrect').textContent = score;
+            document.getElementById('resultIncorrect').textContent = incorrect;
+            document.getElementById('resultPercentage').textContent = percentage + '%';
+            document.getElementById('resultGrade').textContent = grade;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('quizContainer').style.display = 'block';
+            init();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
